@@ -1,0 +1,46 @@
+{% extends "public/base.html" %}{% load seedshelf humanize %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">{% icon 'sprout' %}Free seeds for the community</p>
+      <h1>{{ library.name }}</h1>
+      <p class="lede">{{ library.tagline }}</p>
+      {% if library.about %}<p>{{ library.about|linebreaksbr }}</p>{% endif %}
+      <div class="btn-row"><a class="btn btn-primary" href="{% url 'catalog:public_catalog' %}">Browse the seeds {% icon 'chevron-right' %}</a><a class="btn" href="#how">How it works</a></div>
+    </div>
+    <div class="hero-stats">
+      <div><b>{{ variety_count }}</b><span>varieties in stock</span></div>
+      <div><b>{{ packet_count|intcomma }}</b><span>packets on the shelf</span></div>
+      <div><b>{{ returned_lots }}</b><span>lots grown out by local gardeners</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="how">
+      <li>{% icon 'out' %}<h3>Borrow</h3><p class="muted">Pick up to {{ library.max_packets_per_visit }} packets at the kiosk, with your library card or anonymously. It's free.</p></li>
+      <li>{% icon 'sprout' %}<h3>Grow</h3><p class="muted">Each label shows the harvest year and how well the seed sprouted, plus a QR code with growing tips.</p></li>
+      <li>{% icon 'seed' %}<h3>Save</h3><p class="muted">Let a few of your best plants go to seed. Start with the easy ones: beans, peas, lettuce and tomatoes.</p></li>
+      <li>{% icon 'in' %}<h3>Return</h3><p class="muted">Bring some seed back by the end of {{ library.get_return_due_month_display }}. A short form asks how it grew.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    {% for crop, varieties in groups %}
+    <div class="crop-group">
+      <h2><span class="crop-emoji">{{ crop.emoji }}</span>{{ crop.short_name }} {% difficulty_badge crop %}</h2>
+      <div class="variety-grid">
+        {% for variety in varieties %}{% include "public/_variety_card.html" %}{% endfor %}
+      </div>
+    </div>
+    {% empty %}
+    <p class="empty">The shelf is being restocked. Check back soon!</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

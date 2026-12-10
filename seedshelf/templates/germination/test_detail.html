@@ -1,0 +1,66 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Germination test · {{ lot.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center"><span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+    <div><p class="eyebrow"><a href="{% url 'germination:test_list' %}">Germination</a> › <a class="mono" href="{{ lot.get_absolute_url }}">{{ lot.code }}</a></p><h1>{{ lot.variety.name }}</h1>
+    <p class="lede" style="margin:0"><span class="status status-{{ test.status }}">{{ test.get_status_display }}</span> · {{ test.seeds_sown }} seeds · {{ test.get_method_display|lower }} · started {{ test.started_on|date:"M j" }}{% if test.status == 'running' %} · day {{ test.day_number }}{% endif %}</p></div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'seed' %}{% if test.status == 'complete' %}Result{% else %}Sprouted so far{% endif %}</h2><span class="rate-big" aria-live="polite">{{ sprouted }}<span class="muted" style="font-size:1.4rem">/{{ test.seeds_sown }}</span></span></div>
+      {% if seeds %}<div class="seed-dots" aria-hidden="true" data-seed-dots>{% for i in seeds %}<span class="seed-dot{% if forloop.counter <= sprouted %} sprouted{% endif %}">{% if forloop.counter <= sprouted %}{% icon 'sprout' %}{% endif %}</span>{% endfor %}</div>{% endif %}
+      {% if interpretation %}
+      <div class="interp interp-{{ interpretation.level }}" style="margin-top:1rem">{% icon 'sprout' %}<div><b>{{ test.rate }}% · {{ interpretation.headline }}</b><br>{{ interpretation.advice }}</div></div>
+      <div class="btn-row" style="margin-top:1rem"><a class="btn btn-primary" href="{% url 'labels:queue' %}?lot={{ lot.code }}">{% icon 'printer' %}Print updated labels</a><a class="btn" href="{{ lot.get_absolute_url }}">View lot</a></div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{% icon 'calendar' %}Check schedule</h2>
+      <ol class="timeline">
+        {% for step in schedule %}<li class="{% if step.count %}done{% endif %}{% if step.is_today %} today{% endif %}{% if step.is_final %} final{% endif %}"><span>Day {{ step.day_number }}</span><b>{% if step.count %}{{ step.count.sprouted }}{% else %}–{% endif %}</b><span>{{ step.day|date:"D M j" }}</span></li>{% endfor %}
+      </ol>
+      {% if counts %}<ul class="list" style="margin-top:.8rem">{% for count in counts %}<li><span class="grow">{{ count.counted_on|date:"D M j" }}{% if count.note %} · <span class="muted">{{ count.note }}</span>{% endif %}</span><b>{{ count.sprouted }}</b></li>{% endfor %}</ul>{% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    {% if test.status == 'running' %}
+    <form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="count">
+      <h2>{% icon 'check' %}Record a count</h2>
+      <p class="muted small">Unroll the towel gently. Count every seed with a root showing, including ones you counted before.</p>
+      {% for error in count_form.non_field_errors %}<p class="error error-block">{{ error }}</p>{% endfor %}
+      <div class="field{% if count_form.sprouted.errors %} has-error{% endif %}"><label for="{{ count_form.sprouted.id_for_label }}">{{ count_form.sprouted.label }}</label>
+        <div class="stepper"><button class="btn" type="button" data-step="-1" aria-label="One fewer">−</button>{{ count_form.sprouted }}<button class="btn" type="button" data-step="1" aria-label="One more">+</button><span class="muted">of {{ test.seeds_sown }}</span></div>
+        {% for error in count_form.sprouted.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>
+      {% include "includes/field.html" with field=count_form.counted_on %}
+      {% include "includes/field.html" with field=count_form.note %}
+      <button class="btn btn-primary btn-block" type="submit">Save count</button>
+    </form>
+
+    <form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="finish">
+      <h2>{% icon 'sprout' %}Finish the test</h2>
+      <p class="muted small">{% if test.ready_to_finish %}Day {{ crop.germ_days_max }} has passed, so the count is final.{% else %}Most {{ crop.short_name|lower }} seed has sprouted by day {{ crop.germ_days_max }} ({{ test.final_check_on|date:"M j" }}).{% endif %} The rate is saved on the lot, its labels are queued for reprinting, and lots below {{ library.min_germination_rate }}% come off the shelf.</p>
+      {% include "includes/field.html" with field=finish_form.germinated %}
+      <button class="btn btn-primary btn-block" type="submit">Finish and update the lot</button>
+    </form>
+    <form method="post" class="card" data-confirm="Abandon this test? The lot keeps its previous result.">{% csrf_token %}<input type="hidden" name="action" value="abandon">
+      <p class="muted small" style="margin:0 0 .6rem">Towel dried out or went moldy?</p>
+      <button class="btn btn-danger btn-small" type="submit">Abandon test</button>
+    </form>
+    {% else %}
+    <section class="card"><h2>Details</h2>
+      <dl class="facts">
+        <dt>Completed</dt><dd>{{ test.completed_on|date:"M j, Y"|default:"—" }}</dd>
+        <dt>Tested by</dt><dd>{{ test.tested_by.get_username|default:"—" }}</dd>
+        <dt>Lot status</dt><dd>{% lot_status lot %}</dd>
+      </dl>
+      {% if test.notes %}<p style="margin-top:1rem">{{ test.notes|linebreaksbr }}</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

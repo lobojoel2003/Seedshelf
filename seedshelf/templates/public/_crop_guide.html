@@ -1,0 +1,13 @@
+{% load seedshelf %}<section class="card">
+  <h2>{% icon 'seed' %}Saving seed from {{ crop.short_name|lower }}</h2>
+  <dl class="facts">
+    <dt>Difficulty</dt><dd>{% difficulty_badge crop %}</dd>
+    <dt>Pollination</dt><dd>{{ crop.get_pollination_display }}</dd>
+    <dt>Keep apart from</dt><dd>{{ crop.cross_group|capfirst }}</dd>
+    <dt>Isolation distance</dt><dd>{{ crop.isolation_display }}</dd>
+    <dt>Save from at least</dt><dd>{{ crop.min_plants }} plant{{ crop.min_plants|pluralize }}</dd>
+    <dt>Life cycle</dt><dd>{{ crop.get_life_cycle_display }}</dd>
+    <dt>Seed keeps about</dt><dd>{{ crop.viability_years }} year{{ crop.viability_years|pluralize }}</dd>
+  </dl>
+  {% if crop.seed_saving_tips %}<p style="margin-top:1rem">{{ crop.seed_saving_tips }}</p>{% endif %}
+</section>

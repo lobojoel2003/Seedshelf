@@ -1,0 +1,31 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Integrations{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Integrations</h1><p class="lede">Seedshelf runs on its own. These connect it to the rest of the library.</p></div></div>
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-head"><h2>{% icon 'users' %}Koha patron check</h2>{% if koha_configured %}<span class="chip chip-easy">Configured</span>{% else %}<span class="chip chip-neutral">Off</span>{% endif %}</div>
+    <p>When it's on, the kiosk checks each library card against Koha, so only valid, unexpired cards borrow seed, and borrowers are greeted by first name.</p>
+    {% if koha_configured %}
+    <dl class="facts"><dt>API</dt><dd class="mono">{{ koha_url }}</dd><dt>Authentication</dt><dd>{{ koha_auth }}</dd><dt>If Koha is down</dt><dd>{% if koha_fail_open %}Lend anyway{% else %}Stop card checkouts{% endif %}</dd></dl>
+    <form method="post" action="{% url 'integrations:koha_test' %}" style="margin-top:1rem">{% csrf_token %}<button class="btn" type="submit">{% icon 'plug' %}Test connection</button></form>
+    {% else %}
+    <p class="muted small">Set <code>KOHA_API_URL</code> (for example <code>https://koha.example.org/api/v1</code>) and either <code>KOHA_CLIENT_ID</code>/<code>KOHA_CLIENT_SECRET</code> or <code>KOHA_USERNAME</code>/<code>KOHA_PASSWORD</code>, then restart Seedshelf. See the README.</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>{% icon 'book' %}Catalog export (MARCXML)</h2></div>
+    <p>Put seeds in the library catalog. The export holds one record per variety ({{ variety_count }} in all), with a link back to its Seedshelf page and Koha item type <code>{{ koha_item_type }}</code>. Import it with Koha's <i>Stage MARC records for import</i> tool.</p>
+    <a class="btn btn-primary" href="{% url 'integrations:marcxml' %}">{% icon 'download' %}Download MARCXML</a>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>{% icon 'chart' %}Spreadsheets</h2></div>
+    <p>Every season's loans and returns export as CSV from the <a href="{% url 'reports:season' %}">season report</a>.</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>{% icon 'kiosk' %}Kiosk devices</h2></div>
+    <p>Any tablet or computer with a modern browser can be a kiosk. Sign in on it once and enroll it; it then works without a staff login.</p>
+    <a class="btn" href="{% url 'kiosk:enroll' %}">Enroll a device</a>
+  </section>
+</div>
+{% endblock %}

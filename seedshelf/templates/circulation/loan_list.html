@@ -1,0 +1,35 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Loans</h1><p class="lede">Seed out growing in the community. Loans close when seed or a grow report comes back.</p></div>
+  <div class="btn-row"><a class="btn" href="{% url 'labels:signout_sheet' %}">{% icon 'printer' %}Paper sign-out sheet</a><a class="btn btn-primary" href="{% url 'circulation:checkout_new' %}">{% icon 'out' %}Desk checkout</a></div>
+</div>
+<nav class="tabs" aria-label="Loan status">{% for key, label in filters.items %}<a href="?status={{ key }}" {% if key == status %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<form class="filters" method="get">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Receipt, variety, lot or card" aria-label="Search loans">
+  <select name="season" aria-label="Season" data-autosubmit><option value="">All seasons</option>{% for s in seasons %}<option value="{{ s }}" {% if s|stringformat:"s" == season %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card card-flush table-wrap">
+  <table class="table">
+    <thead><tr><th>Receipt</th><th>Variety</th><th>Borrower</th><th>Borrowed</th><th>Due</th><th>Status</th><th class="num">Packets</th><th></th></tr></thead>
+    <tbody>
+    {% for loan in loans %}
+      <tr>
+        <td><a class="mono" href="{{ loan.checkout.get_absolute_url }}">{{ loan.checkout.code }}</a></td>
+        <td><div class="cell-title"><span class="crop-emoji">{{ loan.lot.variety.crop.emoji }}</span><div><a href="{{ loan.lot.get_absolute_url }}">{{ loan.lot.variety.name }}</a><small class="mono">{{ loan.lot.code }}</small></div></div></td>
+        <td>{% if loan.checkout.borrower %}<a href="{{ loan.checkout.borrower.get_absolute_url }}">{{ loan.checkout.borrower_display }}</a>{% else %}{{ loan.checkout.borrower_display }}{% endif %}</td>
+        <td class="nowrap">{{ loan.checkout.created_at|date:"M j, Y" }}</td>
+        <td class="nowrap">{{ loan.due_on|date:"M j, Y" }}</td>
+        <td>{% if loan.is_overdue %}<span class="status status-overdue">Past due</span>{% else %}<span class="status status-{{ loan.status }}">{{ loan.get_status_display }}</span>{% endif %}</td>
+        <td class="num">{{ loan.packets }}</td>
+        <td class="nowrap">{% if loan.status == 'out' %}<a class="btn btn-small" href="{% url 'circulation:return_new' %}?loan={{ loan.pk }}">Return</a>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="8"><p class="empty">No loans here.</p></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

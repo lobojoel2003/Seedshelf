@@ -1,0 +1,24 @@
+{% extends "public/base.html" %}{% load seedshelf %}
+{% block title %}Browse seeds{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="page-head"><div><h1>Seeds you can borrow</h1><p class="lede">Everything here is on the shelf right now. Seed-saving difficulty tells you how easy it is to bring seed back.</p></div></div>
+    <form class="filters" method="get">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search varieties" aria-label="Search varieties">
+      <select name="crop" aria-label="Crop" data-autosubmit>
+        <option value="">All crops</option>
+        {% for crop in crops %}<option value="{{ crop.code }}" {% if crop.code == crop_code %}selected{% endif %}>{{ crop.emoji }} {{ crop.short_name }}</option>{% endfor %}
+      </select>
+      <select name="difficulty" aria-label="Seed-saving difficulty" data-autosubmit>
+        <option value="">Any difficulty</option>
+        {% for value, label in difficulties %}<option value="{{ value }}" {% if value == difficulty %}selected{% endif %}>{{ label }} to save</option>{% endfor %}
+      </select>
+      <button class="btn" type="submit">{% icon 'search' %}Search</button>
+    </form>
+    <div class="variety-grid">
+      {% for variety in varieties %}{% include "public/_variety_card.html" %}{% empty %}<p class="empty">No seeds match. Try a different search.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

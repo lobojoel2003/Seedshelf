@@ -1,0 +1,141 @@
+{% extends "staff/base.html" %}{% load seedshelf humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{% icon 'sprout' %}Season {{ year }}</p>
+    <h1>Good to see you, {{ user.get_short_name|default:user.get_username }}</h1>
+    <p class="lede">Here is what needs a volunteer's hands today, and how the seed is moving.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'circulation:return_start' %}">{% icon 'in' %}Take in a return</a>
+    <a class="btn" href="{% url 'catalog:lot_create' %}">{% icon 'plus' %}Add seed</a>
+    <a class="btn btn-primary" href="{% url 'kiosk:app' %}">{% icon 'kiosk' %}Open kiosk</a>
+  </div>
+</div>
+
+<section class="stats" aria-label="Key numbers">
+  <div class="stat">
+    <div class="stat-label">{% icon 'box' %}Packets on the shelf</div>
+    <div class="stat-value">{{ stats.packets|intcomma }}</div>
+    <div class="stat-sub">across {{ stats.varieties }} variet{{ stats.varieties|pluralize:"y,ies" }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">{% icon 'out' %}Packets lent this season</div>
+    <div class="stat-value">{{ stats.packets_lent|intcomma }}</div>
+    <div class="stat-sub">{{ stats.loans }} loan{{ stats.loans|pluralize }}{% if overdue %} · {{ overdue }} past due{% endif %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">{% icon 'in' %}Return rate</div>
+    <div class="stat-value">{{ stats.return_rate|pct }}</div>
+    <div class="stat-sub">{{ stats.returned }} loan{{ stats.returned|pluralize }} came back as seed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">{% icon 'sprout' %}Germination checks due</div>
+    <div class="stat-value">{{ tests_due|length }}</div>
+    <div class="stat-sub">{{ awaiting_test_count }} lot{{ awaiting_test_count|pluralize }} waiting for a test</div>
+  </div>
+</section>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'alert' %}Needs attention</h2></div>
+      <div class="attention">
+        <a href="{% url 'circulation:return_list' %}" class="{% if returns_waiting %}att-warn{% endif %}">
+          <span class="att-icon">{% icon 'in' %}</span><b>{{ nav_counts.returns }}</b><span>returns waiting in the drop box for intake</span>{% icon 'chevron-right' %}
+        </a>
+        <a href="{% url 'germination:test_list' %}" class="{% if tests_due %}att-warn{% endif %}">
+          <span class="att-icon">{% icon 'sprout' %}</span><b>{{ tests_due|length }}</b><span>germination test{{ tests_due|length|pluralize }} to check today</span>{% icon 'chevron-right' %}
+        </a>
+        <a href="{% url 'labels:queue' %}">
+          <span class="att-icon">{% icon 'printer' %}</span><b>{{ labels_to_print }}</b><span>lot{{ labels_to_print|pluralize }} with new or changed labels to print</span>{% icon 'chevron-right' %}
+        </a>
+        <a href="{% url 'catalog:lot_list' %}?flag=retest" class="{% if retest_count %}att-warn{% endif %}">
+          <span class="att-icon">{% icon 'clock' %}</span><b>{{ retest_count }}</b><span>lot{{ retest_count|pluralize }} due for a fresh germination test</span>{% icon 'chevron-right' %}
+        </a>
+        {% if overdue %}
+        <a href="{% url 'circulation:loan_list' %}?status=overdue" class="att-danger">
+          <span class="att-icon">{% icon 'calendar' %}</span><b>{{ overdue }}</b><span>loan{{ overdue|pluralize }} past the return date</span>{% icon 'chevron-right' %}
+        </a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'sprout' %}Germination tests to check</h2><a class="btn btn-small" href="{% url 'germination:test_list' %}">All tests</a></div>
+      {% if tests_due %}
+      <ul class="list">
+        {% for test in tests_due %}
+        <li>
+          <span class="crop-emoji">{{ test.lot.crop.emoji }}</span>
+          <div class="grow"><a class="row-link" href="{{ test.get_absolute_url }}">{{ test.lot.variety.name }}</a>
+            <div class="meta"><span class="mono">{{ test.lot.code }}</span> · day {{ test.day_number }} · {{ test.latest_count }}/{{ test.seeds_sown }} sprouted so far</div></div>
+          <a class="btn btn-small btn-primary" href="{{ test.get_absolute_url }}">Record count</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">{% icon 'check' %}No towels to check today.</p>{% endif %}
+      {% if awaiting_test %}
+      <h3 style="margin-top:1.2rem">Waiting for a test</h3>
+      <ul class="list">
+        {% for lot in awaiting_test %}
+        <li><span class="crop-emoji">{{ lot.crop.emoji }}</span>
+          <div class="grow"><a class="row-link" href="{{ lot.get_absolute_url }}">{{ lot.variety.name }}</a><div class="meta"><span class="mono">{{ lot.code }}</span> · {{ lot.source_display }} · harvest {{ lot.harvest_year }}</div></div>
+          <a class="btn btn-small" href="{% url 'germination:test_start' lot.code %}">Start test</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'in' %}Drop box</h2><a class="btn btn-small" href="{% url 'circulation:return_list' %}">All returns</a></div>
+      {% if returns_waiting %}
+      <ul class="list">
+        {% for item in returns_waiting %}
+        <li><span class="crop-emoji">{{ item.variety.crop.emoji }}</span>
+          <div class="grow"><a class="row-link" href="{{ item.get_absolute_url }}">{{ item.variety.name }}</a><div class="meta"><span class="mono">{{ item.code }}</span> · {{ item.submitted_at|naturaltime }}</div></div>
+          {% grade_badge item.grade %}</li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">{% icon 'check' %}The return box is empty.</p>{% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'box' %}Running low</h2><a class="btn btn-small" href="{% url 'catalog:variety_list' %}">Catalog</a></div>
+      {% if low_stock %}
+      <ul class="list">
+        {% for variety in low_stock %}
+        <li><span class="crop-emoji">{{ variety.crop.emoji }}</span>
+          <div class="grow"><a class="row-link" href="{{ variety.get_absolute_url }}">{{ variety.name }}</a><div class="meta">{{ variety.crop.short_name }}</div></div>
+          <span class="chip {% if variety.packets_available %}chip-warn{% else %}chip-danger{% endif %}">{% if variety.packets_available %}{{ variety.packets_available }} left{% else %}Out{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">Every variety is well stocked.</p>{% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'clock' %}Recent activity</h2></div>
+      {% if activity %}
+      <ul class="list">
+        {% for kind, when, item in activity %}
+        <li>
+          {% if kind == "checkout" %}
+          <span class="crop-emoji">{% icon 'out' %}</span>
+          <div class="grow"><a class="row-link" href="{{ item.get_absolute_url }}">{{ item.borrower_display }} borrowed {{ item.loans.all|length }} packet{{ item.loans.all|length|pluralize }}</a>
+            <div class="meta">{% for loan in item.loans.all|slice:":3" %}{{ loan.lot.variety.name }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ when|naturaltime }}</div></div>
+          {% else %}
+          <span class="crop-emoji">{% icon 'in' %}</span>
+          <div class="grow"><a class="row-link" href="{{ item.get_absolute_url }}">{{ item.grower_display }} returned {{ item.variety.name }}</a>
+            <div class="meta">{{ item.get_outcome_display }} · {{ when|naturaltime }}</div></div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">No lending activity yet.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

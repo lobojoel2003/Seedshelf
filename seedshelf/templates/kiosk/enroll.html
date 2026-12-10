@@ -1,0 +1,21 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Enroll a kiosk{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Enroll this device as a kiosk</h1><p class="lede">An enrolled device can open the kiosk without anyone signed in. It can only borrow and return seed, never see staff pages.</p></div></div>
+<div class="grid grid-2">
+  <form method="post" class="card">{% csrf_token %}
+    {% if current %}<p class="flash flash-info">{% icon 'kiosk' %}<span>This device is enrolled as <b>{{ current }}</b>.</span></p>{% endif %}
+    <div class="field"><label for="kiosk-name">Kiosk name</label><input id="kiosk-name" name="name" value="{{ current|default:'Front desk kiosk' }}" maxlength="40"><p class="help">Shown in the kiosk footer, so you know which device is which.</p></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit" name="action" value="enroll">{% icon 'check' %}{% if current %}Rename and open the kiosk{% else %}Enroll and open the kiosk{% endif %}</button>
+      {% if current %}<button class="btn btn-danger" type="submit" name="action" value="unenroll">Unenroll</button>{% endif %}</div>
+  </form>
+  <section class="card"><h2>Kiosk tips</h2>
+    <ol class="steps">
+      <li><div><strong>Install it as an app</strong>In Chrome or Edge, use “Install app” or “Add to Home screen”. It opens full screen and keeps working through Wi-Fi hiccups.</div></li>
+      <li><div><strong>Lock the device to the app</strong>Android screen pinning, iPad Guided Access or ChromeOS kiosk mode keep borrowers in the kiosk.</div></li>
+      <li><div><strong>Sign out afterwards</strong>The kiosk keeps working, and staff pages stay locked.</div></li>
+      <li><div><strong>Have a USB scanner?</strong>Barcode scanners that type like a keyboard work for library cards and packet QR codes.</div></li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Crop guide{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Crop guide</h1><p class="lede">Seed-saving guidelines that drive the return questions, grading and germination helper. Edit them in the admin to match local practice.</p></div>
+{% if user.is_staff %}<a class="btn" href="{% url 'admin:catalog_crop_changelist' %}">{% icon 'settings' %}Edit in admin</a>{% endif %}</div>
+<div class="card card-flush table-wrap">
+  <table class="table">
+    <thead><tr><th>Crop</th><th>Pollination</th><th>Saving</th><th>Isolation</th><th class="num">Min. plants</th><th class="num">Keeps</th><th>Germination test</th><th class="num">Varieties</th></tr></thead>
+    <tbody>{% for crop in crops %}
+      <tr><td><div class="cell-title"><span class="crop-emoji">{{ crop.emoji }}</span><div>{{ crop.name }}<small><i>{{ crop.botanical_name }}</i> · <span class="mono">{{ crop.code }}</span></small></div></div></td>
+        <td>{{ crop.get_pollination_display }}{% if crop.life_cycle == 'biennial' %}<br><span class="muted small">Biennial</span>{% endif %}</td>
+        <td>{% difficulty_badge crop %}</td><td class="nowrap">{{ crop.isolation_display }}</td><td class="num">{{ crop.min_plants }}</td><td class="num">{{ crop.viability_years }} yr</td>
+        <td class="nowrap">{{ crop.germ_days_min }}–{{ crop.germ_days_max }} days<br><span class="muted small">{{ crop.germ_temp_display }}</span></td><td class="num">{{ crop.variety_count }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

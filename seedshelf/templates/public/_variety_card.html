@@ -1,0 +1,10 @@
+{% load seedshelf %}<a class="variety-card" href="{{ variety.get_public_url }}">
+  <div class="vc-top"><span class="crop-emoji">{{ variety.crop.emoji }}</span><div><h3>{{ variety.name }}</h3><span class="vc-crop">{{ variety.crop.short_name }}{% if variety.days_to_maturity %} · {{ variety.days_to_maturity }} days{% endif %}</span></div></div>
+  {% if variety.description %}<p>{{ variety.description }}</p>{% endif %}
+  <div class="vc-foot">
+    <span class="chip chip-neutral">{{ variety.packets_available }} packet{{ variety.packets_available|pluralize }}</span>
+    {% if variety.is_local %}<span class="chip chip-easy">Locally adapted</span>{% endif %}
+    {% if variety.is_heirloom %}<span class="chip chip-info">Heirloom</span>{% endif %}
+    {% difficulty_badge variety.crop %}
+  </div>
+</a>

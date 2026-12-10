@@ -1,0 +1,87 @@
+{% extends "staff/base.html" %}{% load seedshelf humanize %}
+{% block title %}Season report {{ year }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="eyebrow">{% icon 'chart' %}Season report</p><h1>{{ year }} season</h1><p class="lede">What went out, what came home, and what thrived locally.</p></div>
+  <form class="btn-row no-print" method="get">
+    <select name="year" aria-label="Season" data-autosubmit>{% for s in seasons %}<option value="{{ s }}" {% if s == year %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <a class="btn" href="{% url 'reports:season_csv' year 'loans' %}">{% icon 'download' %}Loans CSV</a>
+    <a class="btn" href="{% url 'reports:season_csv' year 'returns' %}">{% icon 'download' %}Returns CSV</a>
+    <button class="btn btn-primary" type="button" data-print>{% icon 'printer' %}Print</button>
+  </form>
+</div>
+
+<section class="stats" aria-label="Season totals">
+  <div class="stat"><div class="stat-label">Packets lent</div><div class="stat-value">{{ report.packets_lent|intcomma }}</div><div class="stat-sub">{{ report.loans }} loan{{ report.loans|pluralize }} in {{ report.checkouts }} visit{{ report.checkouts|pluralize }}</div></div>
+  <div class="stat"><div class="stat-label">Gardeners</div><div class="stat-value">{{ report.borrowers|add:report.anonymous_visits }}</div><div class="stat-sub">{{ report.borrowers }} card holder{{ report.borrowers|pluralize }} · {{ report.anonymous_visits }} anonymous</div></div>
+  <div class="stat"><div class="stat-label">Return rate</div><div class="stat-value">{{ report.return_rate|pct }}</div><div class="stat-sub">{{ report.loans_with_seed_back }} came back as seed · {{ report.report_back_rate|pct }} reported back</div></div>
+  <div class="stat"><div class="stat-label">Seed came home</div><div class="stat-value">{{ report.lots_from_returns }}</div><div class="stat-sub">new lot{{ report.lots_from_returns|pluralize }} · {{ report.packets_from_returns }} packet{{ report.packets_from_returns|pluralize }} made</div></div>
+</section>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Most borrowed varieties</h2><span class="card-note">Packets lent in {{ year }}</span></div>
+      {% if report.most_borrowed %}
+      <ol class="bars">
+        {% for row in report.most_borrowed %}
+        <li tabindex="0">
+          <span class="bar-label"><span>{{ row.emoji }}</span><a href="{% url 'catalog:variety_detail' row.slug %}">{{ row.name }}</a></span>
+          <span class="bar-track"><span class="bar" style="width: {{ row.packets|bar_width:report.max_packets }}"></span><span class="bar-value">{{ row.packets }}</span></span>
+          <span class="tip" role="tooltip">{{ row.name }} ({{ row.crop }}): {{ row.packets }} packet{{ row.packets|pluralize }} in {{ row.loans }} loan{{ row.loans|pluralize }}, {{ row.returned }} came back as seed{% if row.return_rate is not None %} ({{ row.return_rate }}%){% endif %}</span>
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="chart-axis" aria-hidden="true"><span>0</span><span>{{ report.max_packets }} packets</span></div>
+      <details style="margin-top:1rem"><summary class="small muted">Show as a table</summary>
+        <div class="table-wrap"><table class="table" style="margin-top:.5rem"><thead><tr><th>Variety</th><th>Crop</th><th class="num">Packets</th><th class="num">Loans</th><th class="num">Returned</th><th class="num">Return rate</th></tr></thead>
+        <tbody>{% for row in report.most_borrowed %}<tr><td>{{ row.name }}</td><td>{{ row.crop }}</td><td class="num">{{ row.packets }}</td><td class="num">{{ row.loans }}</td><td class="num">{{ row.returned }}</td><td class="num">{{ row.return_rate|pct }}</td></tr>{% endfor %}</tbody></table></div>
+      </details>
+      {% else %}<p class="empty">No loans in {{ year }}.</p>{% endif %}
+    </section>
+
+    <section class="card card-flush">
+      <div class="card-head"><h2>By crop</h2><span class="card-note">Which crops come back as seed</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Crop</th><th class="num">Packets lent</th><th class="num">Loans</th><th class="num">Returned as seed</th><th class="num">Return rate</th></tr></thead>
+        <tbody>{% for row in report.by_crop %}<tr><td>{{ row.lot__variety__crop__emoji }} {{ row.lot__variety__crop__name }}</td><td class="num">{{ row.packets }}</td><td class="num">{{ row.loan_count }}</td><td class="num">{{ row.returned }}</td><td class="num">{{ row.return_rate|pct }}</td></tr>{% empty %}<tr><td colspan="5"><p class="empty">No loans in {{ year }}.</p></td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'users' %}Growers' notes</h2><span class="card-note">What thrived locally, in their words</span></div>
+      {% if report.notes %}
+      <ul class="list">{% for note in report.notes %}<li><span class="crop-emoji">{{ note.variety.crop.emoji }}</span><div class="grow"><b>{{ note.variety.name }}</b>{% if note.rating %} <span class="muted" aria-label="{{ note.rating }} out of 5">{{ note.rating|stars }}</span>{% endif %}<p style="margin:.15rem 0 0">“{{ note.grower_notes }}”</p><div class="meta">{{ note.grown_in|default:"Local grower" }} · {{ note.get_outcome_display }}</div></div></li>{% endfor %}</ul>
+      {% else %}<p class="empty">No notes yet this season.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>{% icon 'sprout' %}What thrived</h2>
+      <p class="card-note">Average grower rating, 1–5</p>
+      {% if report.thrived %}
+      <ul class="list">{% for row in report.thrived %}<li><span class="crop-emoji">{{ row.emoji }}</span><div class="grow"><a class="row-link" href="{% url 'catalog:variety_detail' row.slug %}">{{ row.name }}</a><div class="meta">{{ row.reports }} report{{ row.reports|pluralize }}</div></div><b>{{ row.average }}</b></li>{% endfor %}</ul>
+      {% else %}<p class="empty">No ratings yet.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>{% icon 'in' %}Returned seed</h2>
+      <dl class="facts">
+        <dt>Seed returns</dt><dd>{{ report.returns_received }}</dd>
+        <dt>{% grade_badge 'A' %} Library grade</dt><dd>{{ report.grade_counts.A }}</dd>
+        <dt>{% grade_badge 'B' %} Good</dt><dd>{{ report.grade_counts.B }}</dd>
+        <dt>{% grade_badge 'C' %} Grower's choice</dt><dd>{{ report.grade_counts.C }}</dd>
+        <dt>{% grade_badge 'R' %} Not accepted</dt><dd>{{ report.grade_counts.R }}</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>{% icon 'seed' %}Germination</h2>
+      <dl class="facts">
+        <dt>Tests finished</dt><dd>{{ report.tests_completed }}</dd>
+        <dt>Average rate</dt><dd>{{ report.average_germination|pct }}</dd>
+        <dt>Below threshold</dt><dd>{{ report.tests_below_threshold }}</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

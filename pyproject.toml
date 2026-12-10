@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seedshelf"
+dynamic = ["version"]
+description = "Catalog, lending and germination tests for seed libraries."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Seedshelf contributors" }]
+keywords = ["seed library", "library", "gardening", "django", "germination", "kiosk"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Web Environment",
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Intended Audience :: Education",
+  "Intended Audience :: Other Audience",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+dependencies = [
+  "Django>=5.2,<6.0",
+  "dj-database-url>=2.2",
+  "psycopg[binary]>=3.2",
+  "whitenoise>=6.7",
+  "gunicorn>=23",
+  "reportlab>=4.2",
+  "segno>=1.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.9", "pytest-cov>=5", "ruff>=0.6", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/lobojoel2003/Seedshelf"
+Source = "https://github.com/lobojoel2003/Seedshelf"
+Issues = "https://github.com/lobojoel2003/Seedshelf/issues"
+Changelog = "https://github.com/lobojoel2003/Seedshelf/blob/main/CHANGELOG.md"
+
+[project.scripts]
+seedshelf = "seedshelf.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "seedshelf.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["seedshelf*"]
+
+[tool.setuptools.package-data]
+seedshelf = ["templates/**/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.coverage.run]
+source = ["seedshelf"]
+branch = true
+omit = ["seedshelf/*/migrations/*", "seedshelf/asgi.py", "seedshelf/wsgi.py", "seedshelf/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "pragma: no cover"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["seedshelf/*/migrations/0001_initial.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "C4", "SIM", "RUF"]
+ignore = [
+  "S101",    # assert is fine in tests
+  "S308",    # mark_safe is used deliberately on generated SVG
+  "RUF001",  # typographic characters in user-facing strings are intentional
+  "RUF012",  # Django class attributes
+  "DJ001",   # nullable CharFields are deliberate (unique card numbers)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+"seedshelf/core/management/commands/seedshelf_demo.py" = ["S311", "E501"]
+"seedshelf/catalog/migrations/*" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"

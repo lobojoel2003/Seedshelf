@@ -1,0 +1,20 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Returns{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Returns</h1><p class="lede">Seed that came home. Kiosk returns wait here until a volunteer opens the envelope and takes them in.</p></div><a class="btn btn-primary" href="{% url 'circulation:return_start' %}">{% icon 'in' %}Take in a return</a></div>
+<nav class="tabs" aria-label="Return status">{% for key, label in tabs.items %}<a href="?tab={{ key }}" {% if key == tab %}aria-current="page"{% endif %}>{{ label }}{% if key == 'submitted' and counts.submitted %}<span class="count">{{ counts.submitted }}</span>{% endif %}</a>{% endfor %}</nav>
+<div class="card card-flush table-wrap">
+  <table class="table">
+    <thead><tr><th>Code</th><th>Variety</th><th>Grower</th><th>Submitted</th><th>{% if tab == 'reports' %}Outcome{% else %}Grade{% endif %}</th><th>How it grew</th><th></th></tr></thead>
+    <tbody>{% for r in returns %}
+      <tr><td><a class="mono" href="{{ r.get_absolute_url }}">{{ r.code }}</a></td>
+        <td><div class="cell-title"><span class="crop-emoji">{{ r.variety.crop.emoji }}</span><div>{{ r.variety.name }}<small>{{ r.get_amount_display|default:"" }}</small></div></div></td>
+        <td>{{ r.grower_display }}</td><td class="nowrap">{{ r.submitted_at|date:"M j, Y" }}<br><span class="muted small">{{ r.get_channel_display }}</span></td>
+        <td>{% if tab == 'reports' %}{{ r.get_outcome_display }}{% else %}{% grade_badge r.grade %}{% if r.may_be_crossed %} <span class="chip chip-warn">May be crossed</span>{% endif %}{% endif %}</td>
+        <td class="nowrap" aria-label="{{ r.rating|default:'no' }} stars">{% if r.rating %}{{ r.rating|stars }}{% else %}—{% endif %}</td>
+        <td class="nowrap">{% if r.status == 'submitted' %}<a class="btn btn-small btn-primary" href="{{ r.get_absolute_url }}">Take in</a>{% elif r.resulting_lot %}<a class="mono small" href="{{ r.resulting_lot.get_absolute_url }}">{{ r.resulting_lot.code }}</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="7"><p class="empty">{% if tab == 'submitted' %}{% icon 'check' %}Nothing waiting. The return box is empty.{% else %}Nothing here yet.{% endif %}</p></td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

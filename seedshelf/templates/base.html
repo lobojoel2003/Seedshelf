@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ library.name }}{% endblock %} · Seedshelf</title>
+  <meta name="description" content="{% block description %}{{ library.tagline }}{% endblock %}">
+  <meta name="theme-color" content="#2f6b3f">
+  <meta name="generator" content="Seedshelf {{ build.version }}">
+  <link rel="icon" href="{% static 'seedshelf/img/logo.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'seedshelf/img/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'seedshelf/css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "includes/icons.html" %}
+  {% block body %}{% endblock %}
+  <script src="{% static 'seedshelf/js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

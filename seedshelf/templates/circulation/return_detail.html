@@ -1,0 +1,68 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Return {{ seed_return.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center">
+    <span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+    <div><p class="eyebrow"><a href="{% url 'circulation:return_list' %}">Returns</a> › <span class="mono">{{ seed_return.code }}</span></p><h1>{{ seed_return.variety.name }}</h1>
+    <p class="lede" style="margin:0">{{ seed_return.grower_display }} · {{ seed_return.get_outcome_display }} · {{ seed_return.submitted_at|date:"M j, Y" }} via {{ seed_return.get_channel_display|lower }} · <span class="status status-{{ seed_return.status }}">{{ seed_return.get_status_display }}</span></p></div>
+  </div>
+</div>
+<div class="grid grid-main">
+  <div class="stack">
+    {% if seed_return.brought_seed %}
+    <section class="card card-accent">
+      <div class="grade-card">{% grade_badge seed_return.grade 'lg' %}</div>
+      <p style="margin:.6rem 0 0">{{ grade_summary }}</p>
+      {% if seed_return.grade_reasons %}<ul class="findings">{% for f in seed_return.grade_reasons %}<li><span class="lvl lvl-{{ f.level }}">{{ f.level }}</span><span>{{ f.text }}</span></li>{% endfor %}</ul>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if intake_form %}
+    <section class="card">
+      <h2>{% icon 'box' %}Intake</h2>
+      <p class="muted">Check the seed in the envelope matches the answers, then pack it. It goes on the shelf after a germination test.</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="accept">
+        {% for error in intake_form.non_field_errors %}<p class="error error-block">{{ error }}</p>{% endfor %}
+        <div class="form-grid">{% for field in intake_form.visible_fields %}<div class="{% if field.name == 'notes' or field.name == 'may_be_crossed' %}span-2{% endif %}">{% include "includes/field.html" %}</div>{% endfor %}</div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">{% icon 'check' %}Accept into the collection</button></div>
+      </form>
+      <hr>
+      <form method="post" data-confirm="Decline this return?">{% csrf_token %}<input type="hidden" name="action" value="decline">
+        <div class="field"><label for="decline-notes">Why decline? <span class="optional">optional</span></label><input id="decline-notes" type="text" name="notes" placeholder="e.g. moldy; asked the grower to dry it and bring it back"></div>
+        <button class="btn btn-danger" type="submit">Decline</button>
+      </form>
+    </section>
+    {% elif seed_return.resulting_lot %}
+    <section class="card">
+      <h2>{% icon 'check' %}In the collection</h2>
+      <p>Accepted as lot <a class="mono" href="{{ seed_return.resulting_lot.get_absolute_url }}">{{ seed_return.resulting_lot.code }}</a>{% if seed_return.processed_by %} by {{ seed_return.processed_by.get_username }}{% endif %} on {{ seed_return.processed_at|date:"M j, Y" }}.</p>
+      <div class="btn-row">
+        {% if seed_return.resulting_lot.status == 'testing' %}<a class="btn btn-primary" href="{% url 'germination:test_start' seed_return.resulting_lot.code %}">{% icon 'sprout' %}Start germination test</a>{% endif %}
+        <a class="btn" href="{% url 'labels:queue' %}?lot={{ seed_return.resulting_lot.code }}">{% icon 'printer' %}Print labels</a>
+      </div>
+    </section>
+    {% elif seed_return.status == 'declined' %}
+    <section class="card"><h2>Declined</h2><p>{{ seed_return.intake_notes|default:"No reason recorded." }}</p></section>
+    {% endif %}
+
+    {% if answers %}
+    <section class="card"><h2>Grower's answers</h2>
+      <dl class="facts">{% for prompt, answer in answers %}<dt style="white-space:normal;max-width:34ch">{{ prompt }}</dt><dd>{{ answer }}</dd>{% endfor %}</dl>
+    </section>
+    {% endif %}
+  </div>
+  <div class="stack">
+    <section class="card"><h2>{% icon 'sprout' %}How it grew</h2>
+      <dl class="facts">
+        <dt>Rating</dt><dd>{% if seed_return.rating %}<span aria-label="{{ seed_return.rating }} out of 5">{{ seed_return.rating|stars }}</span>{% else %}—{% endif %}</dd>
+        <dt>Harvest year</dt><dd>{{ seed_return.harvest_year }}</dd>
+        {% if seed_return.amount %}<dt>Amount</dt><dd>{{ seed_return.get_amount_display }}</dd>{% endif %}
+        {% if seed_return.grown_in %}<dt>Grown in</dt><dd>{{ seed_return.grown_in }}</dd>{% endif %}
+        {% if seed_return.loan %}<dt>From lot</dt><dd><a class="mono" href="{{ seed_return.loan.lot.get_absolute_url }}">{{ seed_return.loan.lot.code }}</a></dd>{% endif %}
+      </dl>
+      {% if seed_return.grower_notes %}<p style="margin-top:1rem">“{{ seed_return.grower_notes }}”</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

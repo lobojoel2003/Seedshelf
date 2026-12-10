@@ -1,0 +1,14 @@
+{% extends "staff/base.html" %}
+{% block title %}{% if object %}Edit {{ object.code }}{% else %}Add seed{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow"><a href="{% url 'catalog:lot_list' %}">Seed lots</a></p>
+  <h1>{% if object %}Edit {{ object.code }}{% else %}Add seed to the collection{% endif %}</h1>
+  {% if not object %}<p class="lede">Donations, seed-company packets and swaps all start here. The lot gets a code and its labels join the print queue.</p>{% endif %}</div></div>
+<form method="post" class="card form-card">{% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="error error-block">{{ error }}</p>{% endfor %}
+  <div class="form-grid">
+    {% for field in form.visible_fields %}<div class="{% if field.name == 'notes' or field.name == 'variety' or field.name == 'supplier_germination' %}span-2{% endif %}">{% include "includes/field.html" %}</div>{% endfor %}
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'catalog:lot_list' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

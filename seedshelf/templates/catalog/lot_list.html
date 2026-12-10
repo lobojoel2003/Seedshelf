@@ -1,0 +1,38 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Seed lots{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Seed lots</h1><p class="lede">Each lot is one batch of seed from one source and harvest. Its code is on every packet label.</p></div>
+  <a class="btn btn-primary" href="{% url 'catalog:lot_create' %}">{% icon 'plus' %}Add seed</a>
+</div>
+<nav class="tabs" aria-label="Quick filters">
+  <a href="?" {% if not flag and not status %}aria-current="page"{% endif %}>All</a>
+  {% for key, label in flags.items %}<a href="?flag={{ key }}" {% if flag == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<form class="filters" method="get">
+  {% if flag %}<input type="hidden" name="flag" value="{{ flag }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Code, variety or source" aria-label="Search lots">
+  <select name="status" aria-label="Status" data-autosubmit><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="crop" aria-label="Crop" data-autosubmit><option value="">All crops</option>{% for crop in crops %}<option value="{{ crop.code }}" {% if crop.code == crop_code %}selected{% endif %}>{{ crop.emoji }} {{ crop.name }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card card-flush table-wrap">
+  <table class="table">
+    <thead><tr><th>Lot</th><th>Variety</th><th>Source</th><th>Harvest</th><th>Status</th><th class="num">Germination</th><th class="num">Packets</th></tr></thead>
+    <tbody>
+    {% for lot in lots %}
+      <tr>
+        <td><a class="mono" href="{{ lot.get_absolute_url }}">{{ lot.code }}</a>{% if lot.labels_need_reprint and lot.status == 'available' %} <span class="chip chip-info" title="Labels to print">{% icon 'printer' %}</span>{% endif %}</td>
+        <td><div class="cell-title"><span class="crop-emoji">{{ lot.variety.crop.emoji }}</span><div>{{ lot.variety.name }}<small>{% if lot.parent %}from {{ lot.parent.code }}{% endif %}{% if lot.may_be_crossed %} · may be crossed{% endif %}</small></div></div></td>
+        <td>{{ lot.source_display }}</td>
+        <td>{{ lot.harvest_year }}</td>
+        <td>{% lot_status lot %} {% grade_badge lot.grade %}</td>
+        <td class="num">{{ lot.germination_rate|pct }}</td>
+        <td class="num">{{ lot.packets_on_hand }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7"><p class="empty">No lots match.</p></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

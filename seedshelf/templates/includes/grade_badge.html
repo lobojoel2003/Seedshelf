@@ -1,0 +1,1 @@
+{% if grade %}<span class="grade grade-{{ grade|lower }}{% if size %} grade-{{ size }}{% endif %}" title="{{ title }}"><b>{{ grade }}</b>{% if size == 'lg' %}<span>{{ title }}</span>{% endif %}</span>{% endif %}

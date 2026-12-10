@@ -1,0 +1,22 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Take in a return{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow"><a href="{% url 'circulation:return_list' %}">Returns</a></p><h1>Take in a return</h1><p class="lede">Find the loan from the borrower's receipt code or card, so the new seed is linked to the lot it was grown from.</p></div></div>
+<div class="grid grid-main">
+  <form method="get" class="card">
+    {% for error in form.non_field_errors %}<p class="error error-block">{{ error }}</p>{% endfor %}
+    <div class="form-grid">
+      <div>{% include "includes/field.html" with field=form.code %}</div>
+      <div>{% include "includes/field.html" with field=form.card_number %}</div>
+      <div class="span-2">{% include "includes/field.html" with field=form.variety %}</div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% icon 'search' %}Continue</button></div>
+  </form>
+  <section class="card">
+    <h2>Open loans</h2>
+    {% if loans %}
+    <ul class="list">{% for loan in loans %}<li><span class="crop-emoji">{{ loan.lot.variety.crop.emoji }}</span><div class="grow"><b>{{ loan.lot.variety.name }}</b><div class="meta">Receipt <span class="mono">{{ loan.checkout.code }}</span> · {{ loan.checkout.created_at|date:"M j, Y" }}</div></div><a class="btn btn-small btn-primary" href="{% url 'circulation:return_new' %}?loan={{ loan.pk }}">Return this</a></li>{% endfor %}</ul>
+    {% else %}<p class="muted">Search by receipt code or card number to see the borrower's open loans.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

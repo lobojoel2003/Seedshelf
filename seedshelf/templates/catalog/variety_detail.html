@@ -1,0 +1,57 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}{{ variety.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center">
+    <span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+    <div><p class="eyebrow"><a href="{% url 'catalog:variety_list' %}">Varieties</a> › {{ crop.name }}</p><h1>{{ variety.name }}</h1></div>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ variety.get_public_url }}">{% icon 'external' %}Public page</a>
+    <a class="btn" href="{% url 'catalog:variety_edit' variety.slug %}">Edit</a>
+    <a class="btn btn-primary" href="{% url 'catalog:lot_create' %}?variety={{ variety.slug }}">{% icon 'plus' %}Add a lot</a>
+  </div>
+</div>
+<section class="stats">
+  <div class="stat"><div class="stat-label">On the shelf</div><div class="stat-value">{{ packets_on_shelf }}</div><div class="stat-sub">packets ready to lend</div></div>
+  <div class="stat"><div class="stat-label">Lent, all time</div><div class="stat-value">{{ loan_total }}</div><div class="stat-sub">{{ loans_out }} loan{{ loans_out|pluralize }} out growing</div></div>
+  <div class="stat"><div class="stat-label">Seed returns</div><div class="stat-value">{{ return_count }}</div><div class="stat-sub">grown out by borrowers</div></div>
+  <div class="stat"><div class="stat-label">Seed saving</div><div class="stat-value" style="font-size:1.3rem;margin-top:.6rem">{% difficulty_badge crop %}</div><div class="stat-sub">{{ crop.get_pollination_display }}</div></div>
+</section>
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card card-flush">
+      <div class="card-head"><h2>{% icon 'box' %}Lots</h2></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Lot</th><th>Source</th><th>Harvest</th><th>Status</th><th class="num">Germination</th><th class="num">Packets</th></tr></thead>
+        <tbody>
+        {% for lot in lots %}
+          <tr><td><a class="mono" href="{{ lot.get_absolute_url }}">{{ lot.code }}</a> {% grade_badge lot.grade %}</td><td>{{ lot.source_display }}</td><td>{{ lot.harvest_year }}</td><td>{% lot_status lot %}</td><td class="num">{{ lot.germination_rate|pct }}</td><td class="num">{{ lot.packets_on_hand }}</td></tr>
+        {% empty %}<tr><td colspan="6"><p class="empty">No seed yet. <a href="{% url 'catalog:lot_create' %}?variety={{ variety.slug }}">Add a lot</a>.</p></td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>{% icon 'in' %}Returns and grower notes</h2>
+      {% if returns %}
+      <ul class="list">{% for item in returns %}<li><div class="grow"><a class="row-link" href="{{ item.get_absolute_url }}">{{ item.code }}</a> · {{ item.get_outcome_display }}{% if item.grower_notes %}<p style="margin:.2rem 0 0">“{{ item.grower_notes }}”</p>{% endif %}<div class="meta">{% if item.rating %}{{ item.rating|stars }} · {% endif %}{{ item.grown_in|default:"" }} {{ item.season }}</div></div>{% grade_badge item.grade %}</li>{% endfor %}</ul>
+      {% else %}<p class="empty">No returns yet.</p>{% endif %}
+    </section>
+  </div>
+  <div class="stack">
+    <section class="card">
+      <h2>About</h2>
+      <dl class="facts">
+        <dt>Botanical name</dt><dd><i>{{ crop.botanical_name }}</i></dd>
+        {% if variety.days_to_maturity %}<dt>Days to maturity</dt><dd>{{ variety.days_to_maturity }}</dd>{% endif %}
+        <dt>Heirloom</dt><dd>{{ variety.is_heirloom|yesno:"Yes,No" }}</dd>
+        <dt>Locally adapted</dt><dd>{{ variety.is_local|yesno:"Yes,No" }}</dd>
+        <dt>Hybrid (F1)</dt><dd>{{ variety.is_hybrid|yesno:"Yes,No" }}</dd>
+      </dl>
+      {% if variety.description %}<p style="margin-top:1rem">{{ variety.description|linebreaksbr }}</p>{% endif %}
+      {% if variety.origin %}<h3>Origin</h3><p>{{ variety.origin|linebreaksbr }}</p>{% endif %}
+    </section>
+    {% include "public/_crop_guide.html" %}
+  </div>
+</div>
+{% endblock %}

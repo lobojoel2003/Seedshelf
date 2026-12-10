@@ -1,0 +1,35 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Return {{ variety.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center">
+    <span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+    <div><p class="eyebrow"><a href="{% url 'circulation:return_list' %}">Returns</a> › Guided return</p><h1>{{ variety.name }}</h1>
+      <p class="lede" style="margin:0">{% if loan %}Loan <span class="mono">{{ loan.checkout.code }}</span> · {{ loan.checkout.borrower_display }} · from lot <span class="mono">{{ loan.lot.code }}</span>{% else %}No loan on record{% endif %}</p></div>
+  </div>
+</div>
+<div class="grid grid-main">
+  <form method="post" class="card" data-return-form>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="error error-block">{{ error }}</p>{% endfor %}
+    {% include "includes/field.html" with field=form.outcome %}
+    <fieldset class="fieldset" data-seed-only>
+      <legend>{{ crop.short_name }} questions</legend>
+      <p class="help" style="margin-top:-.4rem;margin-bottom:.8rem">These change with the crop: {{ crop.short_name|lower }} is {{ crop.get_pollination_display|lower }}, so we ask about {% if crop.pollination == 'self' %}nearby varieties{% else %}hand-pollination and isolation{% endif %}.</p>
+      {% for field in form.question_fields %}<div class="question">{% include "includes/field.html" %}</div>{% endfor %}
+    </fieldset>
+    <fieldset class="fieldset">
+      <legend>The harvest</legend>
+      <div class="form-grid">
+        <div>{% include "includes/field.html" with field=form.harvest_year %}</div>
+        <div data-seed-only>{% include "includes/field.html" with field=form.amount %}</div>
+        <div>{% include "includes/field.html" with field=form.rating %}</div>
+        <div>{% include "includes/field.html" with field=form.grown_in %}</div>
+        <div class="span-2">{% include "includes/field.html" with field=form.grower_notes %}</div>
+      </div>
+    </fieldset>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% icon 'check' %}Grade this return</button></div>
+  </form>
+  <div class="stack">{% include "public/_crop_guide.html" %}</div>
+</div>
+{% endblock %}

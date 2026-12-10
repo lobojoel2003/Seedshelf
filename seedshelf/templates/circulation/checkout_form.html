@@ -1,0 +1,9 @@
+{% extends "staff/base.html" %}
+{% block title %}Desk checkout{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow"><a href="{% url 'circulation:loan_list' %}">Loans</a></p><h1>Desk checkout</h1><p class="lede">For entering a paper sign-out sheet, or lending at an event. A barcode scanner can scan packet QR codes straight into the list.</p></div></div>
+<form method="post" class="card form-card">{% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Check out</button></div>
+</form>
+{% endblock %}

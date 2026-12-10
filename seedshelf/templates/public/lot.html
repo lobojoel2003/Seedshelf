@@ -1,0 +1,59 @@
+{% extends "public/base.html" %}{% load seedshelf %}
+{% block title %}{{ variety.name }} · {{ lot.code }}{% endblock %}
+{% block description %}{{ variety.name }} seed, harvest {{ lot.harvest_year }}, germination {{ lot.germination_display }}.{% endblock %}
+{% block content %}
+<section class="section lot-hero">
+  <div class="wrap lot-card stack">
+    <div style="display:flex;gap:1rem;align-items:center">
+      <span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+      <div>
+        <p class="eyebrow" style="margin:0">Packet <span class="mono">{{ lot.code }}</span></p>
+        <h1 style="margin:0">{{ variety.name }}</h1>
+        <p class="muted" style="margin:0">{{ crop.short_name }} · <i>{{ crop.botanical_name }}</i></p>
+      </div>
+    </div>
+
+    {% if lot.status == "retired" %}<p class="callout callout-warn">This lot has been retired from lending. You can still grow it; sow thickly.</p>{% endif %}
+    {% if lot.may_be_crossed %}<p class="callout callout-warn"><b>May be crossed.</b> This seed may have crossed with another variety, so plants can surprise you. That's part of the fun; please tell us what came up.</p>{% endif %}
+
+    <div class="big-facts">
+      <div><b>{{ lot.germination_rate|pct }}</b><span>germination{% if lot.germination_tested_on %}, {{ lot.germination_tested_on|date:"M Y" }}{% endif %}</span></div>
+      <div><b>{{ lot.harvest_year }}</b><span>harvest year</span></div>
+      <div><b>{{ lot.generation }}</b><span>{% if lot.generation == 1 %}first generation{% else %}generations here{% endif %}</span></div>
+    </div>
+
+    {% if lot.germination_rate and lot.germination_rate < 80 %}<p class="callout">Sow a little thicker than usual: about {{ lot.estimated_seeds_needed }} seed{{ lot.estimated_seeds_needed|pluralize }} for every plant you want.</p>{% endif %}
+
+    <section class="card">
+      <h2>{% icon 'layers' %}Where this seed came from</h2>
+      <dl class="facts">
+        <dt>Source</dt><dd>{{ lot.source_display }}</dd>
+        {% if lot.grown_in %}<dt>Grown in</dt><dd>{{ lot.grown_in }}</dd>{% endif %}
+        <dt>Received</dt><dd>{{ lot.received_on|date:"F Y" }}</dd>
+      </dl>
+      {% if lineage|length > 1 %}
+      <p class="muted small" style="margin-top:1rem">Grown out by local gardeners, season after season:</p>
+      <ol class="lineage">
+        {% for ancestor in lineage %}<li>{% if ancestor == lot %}<span class="current"><b>{{ ancestor.code }}</b>{{ ancestor.harvest_year }}</span>{% else %}<a href="{{ ancestor.get_public_url }}"><b>{{ ancestor.code }}</b>{{ ancestor.harvest_year }}</a>{% icon 'chevron-right' %}{% endif %}</li>{% endfor %}
+      </ol>
+      {% endif %}
+    </section>
+
+    {% if variety.description %}<section class="card"><h2>About {{ variety.name }}</h2><p>{{ variety.description|linebreaksbr }}</p>{% if variety.growing_notes %}<p>{{ variety.growing_notes|linebreaksbr }}</p>{% endif %}</section>{% endif %}
+
+    {% include "public/_crop_guide.html" %}
+
+    {% if notes %}
+    <section class="card"><h2>{% icon 'users' %}What local growers said</h2>
+      <ul class="list">{% for note in notes %}<li><div class="grow"><p style="margin:0">“{{ note.grower_notes }}”</p><div class="meta">{% if note.rating %}{{ note.rating|stars }} · {% endif %}{{ note.grown_in|default:"Local grower" }}, {{ note.season }}</div></div></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    <section class="card card-accent">
+      <h2>{% icon 'in' %}Bringing seed back</h2>
+      <p>Save seed from your healthiest plants, dry it well, and bring it to the library by the end of {{ library.get_return_due_month_display }}. At the kiosk, tap <b>Return seeds</b>: a few quick questions about how it grew help us label it honestly for the next gardener.</p>
+      <p class="muted small">Didn't save seed? Tell us how it grew anyway. Every report helps.</p>
+    </section>
+  </div>
+</section>
+{% endblock %}

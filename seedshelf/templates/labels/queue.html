@@ -1,0 +1,46 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Labels{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Print labels</h1><p class="lede">New lots and fresh germination results land here. Every label carries a QR code to the lot's public page.</p></div>
+  <a class="btn" href="{% url 'labels:signout_sheet' %}">{% icon 'printer' %}Paper sign-out sheet</a>
+</div>
+{% if lots %}
+<form method="get" action="{% url 'labels:print' %}" target="_blank" id="label-form" data-label-form>
+<div class="grid grid-main">
+  <section class="card card-flush">
+    <div class="card-head"><h2>{% icon 'tag' %}Lots</h2><label class="small"><input type="checkbox" data-select-all checked> Select all</label></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th></th><th>Lot</th><th>Variety</th><th>Germination</th><th class="num">Copies</th></tr></thead>
+      <tbody>{% for lot in lots %}
+        <tr><td><input type="checkbox" name="lot" value="{{ lot.code }}" aria-label="Print {{ lot.code }}" {% if lot.code in preselected %}checked{% endif %} form="label-form"></td>
+          <td><a class="mono" href="{{ lot.get_absolute_url }}">{{ lot.code }}</a>{% if lot.labels_need_reprint %}<br><span class="muted small">queued</span>{% endif %}</td>
+          <td><div class="cell-title"><span class="crop-emoji">{{ lot.variety.crop.emoji }}</span><div>{{ lot.variety.name }}<small>Harvest {{ lot.harvest_year }}{% if lot.may_be_crossed %} · may be crossed{% endif %}</small></div></div></td>
+          <td>{{ lot.germination_rate|pct }} {% lot_status lot %}</td>
+          <td class="num"><input type="number" name="copies-{{ lot.code }}" value="{{ lot.packets_on_hand|default:1 }}" min="0" max="500" style="width:5.5rem" aria-label="Copies of {{ lot.code }}"></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>{% icon 'printer' %}Label stock</h2>
+    <div class="field"><label for="format">Format</label>
+      <select id="format" name="format" data-format-select>
+        {% for fmt in formats %}<option value="{{ fmt.key }}" data-kind="{{ fmt.kind }}" {% if fmt.key == default_format %}selected{% endif %}>{{ fmt.name }}</option>{% endfor %}
+      </select>
+      {% for fmt in formats %}<p class="help" data-format-help="{{ fmt.key }}" {% if fmt.key != default_format %}hidden{% endif %}>{{ fmt.description }} <span class="mono">{{ fmt.size_display }}</span></p>{% endfor %}
+    </div>
+    <div class="field" data-sheet-only><label for="skip">Skip used labels on the first sheet</label><input id="skip" type="number" name="skip" value="0" min="0" max="80"><p class="help">Reuse a part-used sheet: start printing at label number skip + 1.</p></div>
+    <div class="field field-check" data-sheet-only><label><input type="checkbox" name="outline" value="1"> <span>Draw label outlines (for a test print on plain paper)</span></label></div>
+    <button class="btn btn-primary btn-block" type="submit">{% icon 'download' %}Make labels</button>
+    <p class="help">PDFs open in a new tab. Print at <b>100% / actual size</b>, never “fit to page”.</p>
+  </section>
+</div>
+</form>
+<form method="post" action="{% url 'labels:mark_printed' %}" class="btn-row" style="margin-top:1rem" data-mark-printed>{% csrf_token %}
+  <button class="btn" type="submit">{% icon 'check' %}Mark selected as printed</button>
+  <span class="muted small">Clears them from this queue.</span>
+</form>
+{% else %}
+<p class="empty">{% icon 'check' %}No labels waiting. Labels for a single lot can be printed from its page.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Results for “{{ q }}”</h1></div></div>
+<div class="grid grid-3">
+  <section class="card"><h2>Varieties</h2>
+    {% if varieties %}<ul class="list">{% for v in varieties %}<li><span class="crop-emoji">{{ v.crop.emoji }}</span><a class="row-link grow" href="{{ v.get_absolute_url }}">{{ v.name }}</a><span class="meta">{{ v.crop.short_name }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">None.</p>{% endif %}
+  </section>
+  <section class="card"><h2>Seed lots</h2>
+    {% if lots %}<ul class="list">{% for lot in lots %}<li><a class="row-link mono" href="{{ lot.get_absolute_url }}">{{ lot.code }}</a><span class="grow">{{ lot.variety.name }}</span>{% lot_status lot %}</li>{% endfor %}</ul>{% else %}<p class="muted">None.</p>{% endif %}
+  </section>
+  <section class="card"><h2>Borrowers</h2>
+    {% if borrowers %}<ul class="list">{% for b in borrowers %}<li><a class="row-link grow" href="{{ b.get_absolute_url }}">{{ b.display_name }}</a><span class="meta">{{ b.masked_card }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">None.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "public/base.html" %}{% load seedshelf %}
+{% block title %}{{ variety.name }}{% endblock %}
+{% block description %}{{ variety.description|default:variety.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow"><a href="{% url 'catalog:public_catalog' %}">Seeds</a> › {{ crop.short_name }}</p>
+    <div class="page-head">
+      <div style="display:flex;gap:1rem;align-items:center">
+        <span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+        <div><h1>{{ variety.name }}</h1><p class="lede"><i>{{ crop.botanical_name }}</i>{% if variety.days_to_maturity %} · about {{ variety.days_to_maturity }} days to harvest{% endif %}</p></div>
+      </div>
+      <div class="btn-row">
+        {% if variety.is_local %}<span class="chip chip-easy">Locally adapted</span>{% endif %}
+        {% if variety.is_heirloom %}<span class="chip chip-info">Heirloom</span>{% endif %}
+        {% if variety.is_hybrid %}<span class="chip chip-warn">Hybrid: saved seed won't come true</span>{% endif %}
+      </div>
+    </div>
+    <div class="grid grid-main">
+      <div class="stack">
+        {% if variety.description or variety.origin or variety.growing_notes %}
+        <section class="card">
+          {% if variety.description %}<p>{{ variety.description|linebreaksbr }}</p>{% endif %}
+          {% if variety.origin %}<h3>Its story</h3><p>{{ variety.origin|linebreaksbr }}</p>{% endif %}
+          {% if variety.growing_notes %}<h3>Growing notes</h3><p>{{ variety.growing_notes|linebreaksbr }}</p>{% endif %}
+        </section>
+        {% endif %}
+        {% include "public/_crop_guide.html" %}
+        {% if notes %}
+        <section class="card"><h2>{% icon 'users' %}From local growers</h2>
+          <ul class="list">{% for note in notes %}<li><div class="grow"><p style="margin:0">“{{ note.grower_notes }}”</p><div class="meta">{% if note.rating %}<span aria-label="{{ note.rating }} out of 5">{{ note.rating|stars }}</span> · {% endif %}{{ note.grown_in|default:"Local grower" }}, {{ note.season }}</div></div></li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+      </div>
+      <section class="card">
+        <h2>{% icon 'box' %}On the shelf</h2>
+        {% if lots %}
+        <ul class="list">{% for lot in lots %}<li><div class="grow"><a class="row-link mono" href="{{ lot.get_public_url }}">{{ lot.code }}</a><div class="meta">Harvest {{ lot.harvest_year }} · {{ lot.source_display }}{% if lot.grown_in %} · grown in {{ lot.grown_in }}{% endif %}</div></div><div style="text-align:right"><b>{{ lot.germination_rate|pct }}</b><div class="meta">sprouted</div></div></li>{% endfor %}</ul>
+        {% else %}<p class="empty">All packets are out growing right now.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

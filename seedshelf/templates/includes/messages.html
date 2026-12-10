@@ -1,0 +1,11 @@
+{% load seedshelf %}{% if messages %}
+<div class="flash-stack" role="status">
+  {% for message in messages %}
+  <div class="flash flash-{{ message.tags|default:'info' }}">
+    {% if message.tags == 'error' or message.tags == 'warning' %}{% icon 'alert' %}{% else %}{% icon 'check' %}{% endif %}
+    <span>{{ message }}</span>
+    <button type="button" class="flash-close" data-dismiss aria-label="Dismiss">{% icon 'x' %}</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

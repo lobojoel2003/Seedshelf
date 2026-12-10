@@ -1,0 +1,16 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}{{ borrower.display_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow"><a href="{% url 'circulation:borrower_list' %}">Borrowers</a></p><h1>{{ borrower.display_name }}</h1><p class="lede">Card <span class="mono">{{ borrower.masked_card }}</span>{% if borrower.neighborhood %} · {{ borrower.neighborhood }}{% endif %}{% if borrower.koha_patron_id %} · Koha patron {{ borrower.koha_patron_id }}{% endif %}</p></div>
+<a class="btn" href="{% url 'circulation:borrower_edit' borrower.pk %}">Edit</a></div>
+<div class="grid grid-2">
+  <section class="card card-flush"><div class="card-head"><h2>{% icon 'out' %}Loans</h2></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Variety</th><th>Borrowed</th><th>Status</th><th class="num">Packets</th></tr></thead>
+    <tbody>{% for loan in loans %}<tr><td>{{ loan.lot.variety.crop.emoji }} {{ loan.lot.variety.name }}</td><td><a class="mono" href="{{ loan.checkout.get_absolute_url }}">{{ loan.checkout.code }}</a> · {{ loan.checkout.created_at|date:"M Y" }}</td><td><span class="status status-{{ loan.status }}">{{ loan.get_status_display }}</span></td><td class="num">{{ loan.packets }}</td></tr>{% empty %}<tr><td colspan="4"><p class="empty">No loans yet.</p></td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  <section class="card"><h2>{% icon 'in' %}Returns</h2>
+    {% if returns %}<ul class="list">{% for r in returns %}<li><div class="grow"><a class="row-link" href="{{ r.get_absolute_url }}">{{ r.variety.name }}</a><div class="meta">{{ r.get_outcome_display }} · {{ r.submitted_at|date:"M Y" }}</div>{% if r.grower_notes %}<p style="margin:.2rem 0 0">“{{ r.grower_notes }}”</p>{% endif %}</div>{% grade_badge r.grade %}</li>{% endfor %}</ul>{% else %}<p class="empty">No returns yet.</p>{% endif %}
+  </section>
+</div>
+{% if borrower.notes %}<section class="card" style="margin-top:1rem"><h2>Notes</h2><p>{{ borrower.notes|linebreaksbr }}</p></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load static seedshelf %}
+{% block body_class %}staff{% endblock %}
+{% block body %}
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'core:dashboard' %}">
+      <img src="{% static 'seedshelf/img/logo.svg' %}" alt="" width="34" height="34">
+      <span><b>Seedshelf</b><small>{{ library.name }}</small></span>
+    </a>
+    {% with section=request.resolver_match.namespace url_name=request.resolver_match.url_name %}
+    <nav class="nav" aria-label="Staff">
+      <a href="{% url 'core:dashboard' %}" {% if section == 'core' %}aria-current="page"{% endif %}>{% icon 'dashboard' %}Dashboard</a>
+      <p class="nav-heading">Collection</p>
+      <a href="{% url 'catalog:variety_list' %}" {% if section == 'catalog' and 'variety' in url_name %}aria-current="page"{% endif %}>{% icon 'seed' %}Varieties</a>
+      <a href="{% url 'catalog:lot_list' %}" {% if section == 'catalog' and 'lot' in url_name %}aria-current="page"{% endif %}>{% icon 'box' %}Seed lots</a>
+      <a href="{% url 'germination:test_list' %}" {% if section == 'germination' %}aria-current="page"{% endif %}>{% icon 'sprout' %}Germination{% if nav_counts.germination %}<span class="count" title="Checks due">{{ nav_counts.germination }}</span>{% endif %}</a>
+      <a href="{% url 'labels:queue' %}" {% if section == 'labels' %}aria-current="page"{% endif %}>{% icon 'tag' %}Labels{% if nav_counts.labels %}<span class="count" title="Labels to print">{{ nav_counts.labels }}</span>{% endif %}</a>
+      <p class="nav-heading">Lending</p>
+      <a href="{% url 'circulation:loan_list' %}" {% if section == 'circulation' and 'loan' in url_name or section == 'circulation' and 'checkout' in url_name %}aria-current="page"{% endif %}>{% icon 'out' %}Loans</a>
+      <a href="{% url 'circulation:return_list' %}" {% if section == 'circulation' and 'return' in url_name %}aria-current="page"{% endif %}>{% icon 'in' %}Returns{% if nav_counts.returns %}<span class="count" title="Awaiting intake">{{ nav_counts.returns }}</span>{% endif %}</a>
+      <a href="{% url 'circulation:borrower_list' %}" {% if section == 'circulation' and 'borrower' in url_name %}aria-current="page"{% endif %}>{% icon 'users' %}Borrowers</a>
+      <p class="nav-heading">Insight</p>
+      <a href="{% url 'reports:season' %}" {% if section == 'reports' %}aria-current="page"{% endif %}>{% icon 'chart' %}Season report</a>
+      <a href="{% url 'catalog:crop_list' %}" {% if section == 'catalog' and 'crop' in url_name %}aria-current="page"{% endif %}>{% icon 'book' %}Crop guide</a>
+      <a href="{% url 'integrations:home' %}" {% if section == 'integrations' %}aria-current="page"{% endif %}>{% icon 'plug' %}Integrations</a>
+    </nav>
+    {% endwith %}
+    <div class="sidebar-foot">
+      <a class="btn btn-kiosk" href="{% url 'kiosk:app' %}">{% icon 'kiosk' %}Open kiosk</a>
+      {% if user.is_staff %}<a class="nav-sub" href="{% url 'admin:index' %}">{% icon 'settings' %}Admin &amp; settings</a>{% endif %}
+      <a class="nav-sub" href="{% url 'core:home' %}">{% icon 'home' %}Public catalog</a>
+      <p class="version" title="Commit {{ build.short_commit|default:'unknown' }}">v{{ build.version }} · build {{ build.build }}</p>
+    </div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="btn btn-ghost nav-toggle" type="button" data-toggle-nav aria-controls="sidebar" aria-label="Menu">{% icon 'menu' %}</button>
+      <form class="search" action="{% url 'core:search' %}" method="get" role="search">
+        {% icon 'search' %}
+        <input type="search" name="q" placeholder="Find a lot code, variety, receipt or return code…" value="{{ request.GET.q|default:'' }}" aria-label="Search">
+      </form>
+      <div class="topbar-user">
+        <span>{{ user.get_short_name|default:user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit" title="Sign out">{% icon 'logout' %}<span class="sr-only">Sign out</span></button></form>
+      </div>
+    </header>
+    <main id="main" class="content">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

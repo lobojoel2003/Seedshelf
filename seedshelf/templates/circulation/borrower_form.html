@@ -1,0 +1,9 @@
+{% extends "staff/base.html" %}
+{% block title %}{% if object %}Edit borrower{% else %}New borrower{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow"><a href="{% url 'circulation:borrower_list' %}">Borrowers</a></p><h1>{% if object %}Edit {{ object.display_name }}{% else %}New borrower{% endif %}</h1><p class="lede">Only collect what you need. A card number alone is enough.</p></div></div>
+<form method="post" class="card form-card">{% csrf_token %}
+  <div class="form-grid">{% for field in form.visible_fields %}<div class="{% if field.name == 'notes' %}span-2{% endif %}">{% include "includes/field.html" %}</div>{% endfor %}</div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save</button></div>
+</form>
+{% endblock %}

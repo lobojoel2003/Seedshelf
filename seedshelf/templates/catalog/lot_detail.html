@@ -1,0 +1,77 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}{{ lot.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center">
+    <span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+    <div><p class="eyebrow"><a href="{% url 'catalog:lot_list' %}">Seed lots</a> › <span class="mono">{{ lot.code }}</span></p>
+      <h1><a href="{{ variety.get_absolute_url }}" style="color:inherit;text-decoration:none">{{ variety.name }}</a></h1>
+      <p class="lede" style="margin:0">{% lot_status lot %} {% grade_badge lot.grade %} {% if lot.may_be_crossed %}<span class="chip chip-warn">May be crossed</span>{% endif %}</p></div>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ lot.get_public_url }}">{% icon 'qr' %}QR page</a>
+    <a class="btn" href="{% url 'catalog:lot_edit' lot.code %}">Edit</a>
+    {% if running_test %}<a class="btn" href="{{ running_test.get_absolute_url }}">{% icon 'sprout' %}Test in progress</a>{% else %}<a class="btn" href="{% url 'germination:test_start' lot.code %}">{% icon 'sprout' %}Germination test</a>{% endif %}
+    <a class="btn btn-primary" href="{% url 'labels:queue' %}?lot={{ lot.code }}">{% icon 'printer' %}Print labels</a>
+  </div>
+</div>
+
+{% if lot.past_viability and lot.status != 'retired' %}<p class="flash flash-warning">{% icon 'alert' %}<span>{{ crop.short_name }} seed usually keeps about {{ crop.viability_years }} years; this lot is from {{ lot.harvest_year }}. Retest it, or grow it out to refresh it.</span></p>{% endif %}
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>{% icon 'tag' %}Label</h2>{% if lot.labels_need_reprint %}<span class="chip chip-info">In the print queue</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="reprint"><button class="btn btn-small" type="submit">Add to print queue</button></form>{% endif %}</div>
+      {% include "includes/label_preview.html" %}
+      <p class="help">The QR code opens <a href="{{ qr_url }}">{{ qr_url }}</a>.</p>
+    </section>
+
+    <section class="card">
+      <h2>{% icon 'layers' %}Lineage</h2>
+      {% if lineage|length > 1 or children %}
+      <ol class="lineage">
+        {% for ancestor in lineage %}<li>{% if ancestor == lot %}<span class="current"><b>{{ ancestor.code }}</b>{{ ancestor.source_display }}</span>{% else %}<a href="{{ ancestor.get_absolute_url }}"><b>{{ ancestor.code }}</b>{{ ancestor.source_display }}</a>{% icon 'chevron-right' %}{% endif %}</li>{% endfor %}
+      </ol>
+      {% if children %}<p class="muted small" style="margin-top:.8rem">Grown out into: {% for child in children %}<a class="mono" href="{{ child.get_absolute_url }}">{{ child.code }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% else %}<p class="muted">First generation in this library. When borrowers bring seed back from it, the new lots appear here.</p>{% endif %}
+      {% if origin_return %}<p class="small" style="margin-top:.8rem">Came in as return <a href="{{ origin_return.get_absolute_url }}">{{ origin_return.code }}</a> (grower: {{ origin_return.grower_display }})</p>{% endif %}
+    </section>
+
+    <section class="card card-flush">
+      <div class="card-head"><h2>{% icon 'sprout' %}Germination tests</h2></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Started</th><th>Method</th><th>Status</th><th class="num">Sprouted</th><th class="num">Rate</th></tr></thead>
+        <tbody>{% for test in tests %}<tr><td><a href="{{ test.get_absolute_url }}">{{ test.started_on|date:"M j, Y" }}</a></td><td>{{ test.get_method_display }}</td><td><span class="status status-{{ test.status }}">{{ test.get_status_display }}</span></td><td class="num">{% if test.germinated is not None %}{{ test.germinated }}/{{ test.seeds_sown }}{% else %}{{ test.latest_count }}/{{ test.seeds_sown }}{% endif %}</td><td class="num">{{ test.rate|pct }}</td></tr>{% empty %}<tr><td colspan="5"><p class="empty">Not tested yet.</p></td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section class="card card-flush">
+      <div class="card-head"><h2>{% icon 'out' %}Loans</h2><span class="card-note">{{ loan_total }} packet{{ loan_total|pluralize }} lent</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Receipt</th><th>Borrower</th><th>Date</th><th>Status</th><th class="num">Packets</th></tr></thead>
+        <tbody>{% for loan in loans %}<tr><td><a class="mono" href="{{ loan.checkout.get_absolute_url }}">{{ loan.checkout.code }}</a></td><td>{{ loan.checkout.borrower_display }}</td><td>{{ loan.checkout.created_at|date:"M j, Y" }}</td><td><span class="status status-{{ loan.status }}">{{ loan.get_status_display }}</span></td><td class="num">{{ loan.packets }}</td></tr>{% empty %}<tr><td colspan="5"><p class="empty">Not lent yet.</p></td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="facts">
+        <dt>Lot code</dt><dd class="mono">{{ lot.code }}</dd>
+        <dt>Source</dt><dd>{{ lot.get_source_display }}{% if lot.source_name %}<br><span class="muted">{{ lot.source_name }}</span>{% endif %}</dd>
+        <dt>Harvest year</dt><dd>{{ lot.harvest_year }} <span class="muted">(keeps to about {{ lot.viable_until }})</span></dd>
+        {% if lot.grown_in %}<dt>Grown in</dt><dd>{{ lot.grown_in }}</dd>{% endif %}
+        <dt>Received</dt><dd>{{ lot.received_on|date:"M j, Y" }}</dd>
+        <dt>Packets on hand</dt><dd>{{ lot.packets_on_hand }}{% if lot.seeds_per_packet %} <span class="muted">× {{ lot.seeds_per_packet }} seeds</span>{% endif %}</dd>
+        {% if lot.bulk_grams %}<dt>Bulk seed</dt><dd>{{ lot.bulk_grams }} g</dd>{% endif %}
+        <dt>Germination</dt><dd>{{ lot.germination_display }}{% if lot.germination_tested_on %} <span class="muted">({{ lot.germination_tested_on|date:"M Y" }})</span>{% endif %}</dd>
+        <dt>Generation</dt><dd>{{ lot.generation }}</dd>
+        {% if lot.storage_location %}<dt>Stored in</dt><dd>{{ lot.storage_location }}</dd>{% endif %}
+      </dl>
+      {% if lot.notes %}<p style="margin-top:1rem">{{ lot.notes|linebreaksbr }}</p>{% endif %}
+    </section>
+    {% include "public/_crop_guide.html" %}
+  </div>
+</div>
+{% endblock %}

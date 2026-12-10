@@ -1,0 +1,172 @@
+{% load static seedshelf %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ library.name }} · Seed kiosk</title>
+  <meta name="theme-color" content="#2f6b3f">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="{% url 'kiosk:manifest' %}">
+  <link rel="icon" href="{% static 'seedshelf/img/logo.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'seedshelf/img/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'seedshelf/css/kiosk.css' %}">
+</head>
+<body class="kiosk">
+  {% include "includes/icons.html" %}
+  {{ config|json_script:"kiosk-config" }}
+  <header class="k-header">
+    <div class="k-brand"><img src="{% static 'seedshelf/img/logo.svg' %}" alt="" width="44" height="44"><span>{{ library.name }}</span></div>
+    <div class="k-status">
+      <span class="k-pill k-offline" data-offline hidden>{% icon 'alert' %}Offline: checkouts are saved and will sync</span>
+      <span class="k-pill" data-outbox hidden></span>
+      <button class="k-home-btn" type="button" data-action="home" hidden>{% icon 'home' %}Start over</button>
+    </div>
+  </header>
+
+  <main class="k-main" id="kiosk" aria-live="polite">
+    <section class="screen" data-screen="home">
+      <h1 class="k-title">Welcome to the seed library</h1>
+      <p class="k-lede">Free seeds to grow at home. Save some seed, and bring it back for the next gardener.</p>
+      <div class="k-tiles">
+        <button class="k-tile k-tile-primary" type="button" data-action="borrow">{% icon 'out' %}<b>Borrow seeds</b><span>Take up to <span data-max></span> packets</span></button>
+        <button class="k-tile" type="button" data-action="return">{% icon 'in' %}<b>Return seeds</b><span>Bring back saved seed or tell us how it grew</span></button>
+        <button class="k-tile" type="button" data-action="browse">{% icon 'seed' %}<b>What's in stock</b><span>Browse without borrowing</span></button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="identify" hidden>
+      <h1 class="k-title">Scan or type your library card</h1>
+      <form class="k-form" data-form="identify" autocomplete="off">
+        <input class="k-input" name="card" inputmode="numeric" autocomplete="off" placeholder="Library card number" aria-label="Library card number" maxlength="32">
+        <p class="k-error" data-error="identify" role="alert"></p>
+        <div class="k-actions">
+          <button class="k-btn k-btn-primary" type="submit">Continue {% icon 'chevron-right' %}</button>
+          <button class="k-btn" type="button" data-action="scan-card" data-needs-camera hidden>{% icon 'camera' %}Scan with camera</button>
+        </div>
+      </form>
+      <button class="k-link" type="button" data-action="anonymous" data-anon-only>No card? Borrow anonymously</button>
+    </section>
+
+    <section class="screen" data-screen="anonymous" hidden>
+      <h1 class="k-title">Borrow anonymously</h1>
+      <p class="k-lede">We don't need your name. A ZIP code or neighborhood helps us see where our seeds grow. It's optional.</p>
+      <form class="k-form" data-form="anonymous" autocomplete="off">
+        <input class="k-input" name="neighborhood" placeholder="ZIP code or neighborhood (optional)" aria-label="ZIP code or neighborhood" maxlength="80">
+        <div class="k-actions"><button class="k-btn k-btn-primary" type="submit">Choose seeds {% icon 'chevron-right' %}</button></div>
+      </form>
+    </section>
+
+    <section class="screen" data-screen="pick" hidden>
+      <div class="k-bar">
+        <div><h1 class="k-title k-title-sm" data-greeting>Choose your seeds</h1><p class="k-muted" data-mode-note></p></div>
+        <form class="k-scan" data-form="scan-packet" autocomplete="off">
+          {% icon 'qr' %}<input name="code" placeholder="Scan a packet" aria-label="Scan or type a packet code">
+          <button class="k-btn k-btn-small" type="button" data-action="scan-packet" data-needs-camera hidden>{% icon 'camera' %}<span class="sr-only">Use camera</span></button>
+        </form>
+      </div>
+      <div class="k-chips" data-crop-chips role="toolbar" aria-label="Filter by crop"></div>
+      <div class="k-grid" data-variety-grid></div>
+      <div class="k-basket" data-basket hidden>
+        <span data-basket-count></span>
+        <button class="k-btn k-btn-primary" type="button" data-action="review">Review and check out {% icon 'chevron-right' %}</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="review" hidden>
+      <h1 class="k-title">Ready to check out?</h1>
+      <ul class="k-list" data-review-list></ul>
+      <p class="k-lede">Please bring some seed back by <b data-return-by></b>, or tell us how it grew.</p>
+      <p class="k-error" data-error="checkout" role="alert"></p>
+      <div class="k-actions">
+        <button class="k-btn" type="button" data-action="back-to-pick">{% icon 'chevron-left' %}Keep browsing</button>
+        <button class="k-btn k-btn-primary" type="button" data-action="checkout">{% icon 'check' %}<span data-checkout-label>Check out</span></button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="receipt" hidden>
+      <div class="k-done">{% icon 'check' %}</div>
+      <h1 class="k-title" data-receipt-title>You're all set!</h1>
+      <p class="k-lede">Your receipt code. Snap a photo or jot it down; it links the seed you bring back to these packets.</p>
+      <p class="k-code" data-receipt-code></p>
+      <p class="k-note" data-receipt-offline hidden>Saved on this kiosk while offline. It will sync automatically.</p>
+      <ul class="k-list" data-receipt-list></ul>
+      <p class="k-lede">Bring seed back by <b data-receipt-due></b>. Scan the QR code on each packet for growing and seed-saving tips.</p>
+      <div class="k-actions"><button class="k-btn k-btn-primary" type="button" data-action="home">Done <span data-countdown></span></button></div>
+    </section>
+
+    <section class="screen" data-screen="r-identify" hidden>
+      <h1 class="k-title">Find what you borrowed</h1>
+      <p class="k-lede">Type the receipt code from when you borrowed (like <b>K7P-4Q2</b>) or your library card number.</p>
+      <form class="k-form" data-form="r-identify" autocomplete="off">
+        <input class="k-input" name="lookup" autocapitalize="characters" placeholder="Receipt code or card number" aria-label="Receipt code or card number" maxlength="32">
+        <p class="k-error" data-error="r-identify" role="alert"></p>
+        <div class="k-actions"><button class="k-btn k-btn-primary" type="submit">Look it up {% icon 'chevron-right' %}</button></div>
+      </form>
+      <button class="k-link" type="button" data-action="r-choose-variety">I don't have it, let me pick the seed</button>
+    </section>
+
+    <section class="screen" data-screen="r-loans" hidden>
+      <h1 class="k-title">Which seed are you returning?</h1>
+      <div class="k-choices" data-loan-list></div>
+      <button class="k-link" type="button" data-action="r-choose-variety">Something else</button>
+    </section>
+
+    <section class="screen" data-screen="r-variety" hidden>
+      <div class="k-bar"><h1 class="k-title k-title-sm">Which seed are you returning?</h1>
+        <form class="k-scan" data-form="r-search" autocomplete="off">{% icon 'search' %}<input name="q" placeholder="Search" aria-label="Search varieties"></form></div>
+      <div class="k-grid" data-return-grid></div>
+    </section>
+
+    <section class="screen" data-screen="r-step" hidden>
+      <p class="k-progress" data-step-progress></p>
+      <h1 class="k-title" data-step-prompt></h1>
+      <p class="k-lede" data-step-help></p>
+      <div class="k-choices" data-step-choices></div>
+      <form class="k-form" data-form="r-number" hidden autocomplete="off">
+        <input class="k-input k-input-number" name="value" type="number" inputmode="numeric" min="1" aria-label="Number">
+        <div class="k-actions"><button class="k-btn k-btn-primary" type="submit">Next {% icon 'chevron-right' %}</button></div>
+      </form>
+      <button class="k-link" type="button" data-action="r-back">{% icon 'chevron-left' %}Back</button>
+    </section>
+
+    <section class="screen" data-screen="r-notes" hidden>
+      <h1 class="k-title">How did it grow?</h1>
+      <div class="k-stars" role="radiogroup" aria-label="Rating" data-stars>
+        <button type="button" role="radio" aria-checked="false" data-star="1" aria-label="1 star, poorly">★</button>
+        <button type="button" role="radio" aria-checked="false" data-star="2" aria-label="2 stars, struggled">★</button>
+        <button type="button" role="radio" aria-checked="false" data-star="3" aria-label="3 stars, OK">★</button>
+        <button type="button" role="radio" aria-checked="false" data-star="4" aria-label="4 stars, did well">★</button>
+        <button type="button" role="radio" aria-checked="false" data-star="5" aria-label="5 stars, thrived">★</button>
+      </div>
+      <form class="k-form" data-form="r-notes" autocomplete="off">
+        <textarea class="k-input" name="notes" rows="3" maxlength="2000" placeholder="What thrived? What struggled? How did it taste? (optional)" aria-label="Notes"></textarea>
+        <input class="k-input" name="grownIn" maxlength="80" placeholder="Where did you grow it? Town or neighborhood (optional)" aria-label="Where you grew it">
+        <p class="k-error" data-error="return" role="alert"></p>
+        <div class="k-actions"><button class="k-btn" type="button" data-action="r-back">{% icon 'chevron-left' %}Back</button><button class="k-btn k-btn-primary" type="submit">{% icon 'check' %}Send</button></div>
+      </form>
+    </section>
+
+    <section class="screen" data-screen="r-done" hidden>
+      <div class="k-done">{% icon 'check' %}</div>
+      <h1 class="k-title">Thank you!</h1>
+      <div data-envelope>
+        <p class="k-lede">Write this code on your envelope and drop it in the return box:</p>
+        <p class="k-code" data-return-code></p>
+      </div>
+      <p class="k-lede" data-return-message></p>
+      <div class="k-actions"><button class="k-btn k-btn-primary" type="button" data-action="home">Done <span data-countdown></span></button></div>
+    </section>
+  </main>
+
+  <div class="k-overlay" data-idle hidden role="dialog" aria-modal="true" aria-labelledby="idle-title">
+    <div class="k-dialog"><h2 id="idle-title">Still there?</h2><p>Starting over in <b data-idle-count>10</b> seconds.</p><button class="k-btn k-btn-primary" type="button" data-action="still-here">I'm still here</button></div>
+  </div>
+  <div class="k-overlay" data-camera hidden role="dialog" aria-modal="true" aria-label="Camera scanner">
+    <div class="k-dialog k-camera"><video playsinline muted data-video></video><p>Hold the code inside the frame.</p><button class="k-btn" type="button" data-action="close-camera">Cancel</button></div>
+  </div>
+  <footer class="k-footer"><span>{% if kiosk_name %}{{ kiosk_name }} · {% endif %}Seedshelf v{{ build.version }}</span>{% if user.is_authenticated %}<a href="{% url 'core:dashboard' %}">Staff dashboard</a>{% endif %}</footer>
+  <script src="{% static 'seedshelf/js/kiosk.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Pinned runtime dependencies for the Docker image and reproducible installs.
+# Ranges live in pyproject.toml; Dependabot keeps these pins current.
+asgiref==3.13.0
+charset-normalizer==3.5.3
+dj-database-url==3.1.2
+Django==5.2.20
+gunicorn==27.0.1
+pillow==13.0.0
+psycopg[binary]==3.3.10
+psycopg-binary==3.3.10
+reportlab==5.1.3
+segno==1.6.6
+sqlparse==0.6.1
+whitenoise==6.12.0

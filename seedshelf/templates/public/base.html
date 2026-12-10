@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load static seedshelf %}
+{% block body_class %}public{% endblock %}
+{% block body %}
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="public-header">
+  <div class="wrap">
+    <a class="brand brand-public" href="{% url 'core:home' %}">
+      <img src="{% static 'seedshelf/img/logo.svg' %}" alt="" width="36" height="36">
+      <span><b>{{ library.name }}</b>{% if library.host_library %}<small>at {{ library.host_library }}</small>{% endif %}</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="{% url 'catalog:public_catalog' %}">Browse seeds</a>
+      <a href="{% url 'core:home' %}#how">How it works</a>
+      {% if user.is_authenticated %}<a class="btn btn-small" href="{% url 'core:dashboard' %}">Staff dashboard</a>{% else %}<a href="{% url 'login' %}">Volunteer sign in</a>{% endif %}
+    </nav>
+  </div>
+</header>
+<main id="main">
+  {% include "includes/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="public-footer">
+  <div class="wrap">
+    <p>{{ library.name }}{% if library.contact_email %} · <a href="mailto:{{ library.contact_email }}">{{ library.contact_email }}</a>{% endif %}</p>
+    <p class="muted">Powered by <a href="https://github.com/lobojoel2003/Seedshelf">Seedshelf</a> v{{ build.version }}, free software under the GNU AGPL.</p>
+  </div>
+</footer>
+{% endblock %}

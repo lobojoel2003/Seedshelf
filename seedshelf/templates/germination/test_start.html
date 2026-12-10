@@ -1,0 +1,26 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Start a germination test{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div style="display:flex;gap:1rem;align-items:center"><span class="crop-emoji crop-emoji-lg">{{ crop.emoji }}</span>
+    <div><p class="eyebrow"><a href="{% url 'germination:test_list' %}">Germination</a> › New test</p><h1>{{ lot.variety.name }}</h1><p class="lede" style="margin:0">Lot <span class="mono">{{ lot.code }}</span> · harvest {{ lot.harvest_year }}</p></div></div>
+</div>
+<div class="grid grid-main">
+  <section class="card">
+    <h2>The paper-towel test</h2>
+    <ol class="steps">
+      <li><div><strong>Count out 10 seeds</strong>Pick them at random, not the plumpest ones, so the test is honest.</div></li>
+      <li><div><strong>Dampen a paper towel</strong>Wet it, then wring it out until it's damp but not dripping. {% icon 'drop' %}</div></li>
+      <li><div><strong>Spread and roll</strong>Space the seeds on one half, fold the towel over and roll it loosely. Slip it into a plastic bag or container, not sealed tight.</div></li>
+      <li><div><strong>Label it</strong>Write <b class="mono">{{ lot.code }}</b> and today's date on the bag.</div></li>
+      <li><div><strong>Keep it {{ crop.germ_temp_display }}</strong>{% if crop.germ_temp_c_max >= 27 %}Warm-season seed likes heat: the top of the fridge or a seedling mat works well.{% else %}Cool-season seed: room temperature, away from heaters.{% endif %} {% icon 'thermometer' %}</div></li>
+      <li><div><strong>Check from day {{ crop.germ_days_min }} to day {{ crop.germ_days_max }}</strong>Seedshelf will remind you. Count a seed once its root is showing.</div></li>
+    </ol>
+  </section>
+  <form method="post" class="card">{% csrf_token %}
+    <h2>{% icon 'sprout' %}Start</h2>
+    {% include "includes/form_fields.html" %}
+    <div class="form-actions"><button class="btn btn-primary btn-block" type="submit">The seeds are in the towel</button></div>
+  </form>
+</div>
+{% endblock %}

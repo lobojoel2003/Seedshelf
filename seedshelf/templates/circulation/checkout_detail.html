@@ -1,0 +1,20 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Receipt {{ checkout.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="eyebrow"><a href="{% url 'circulation:loan_list' %}">Loans</a> › Receipt</p><h1 class="mono">{{ checkout.code }}</h1>
+    <p class="lede">{{ checkout.borrower_display }} · {{ checkout.created_at|date:"F j, Y, g:i a" }} · {{ checkout.get_channel_display }}{% if checkout.created_by %} by {{ checkout.created_by.get_username }}{% endif %}</p></div>
+  {% if checkout.borrower %}<a class="btn" href="{{ checkout.borrower.get_absolute_url }}">{% icon 'users' %}Borrower</a>{% endif %}
+</div>
+<div class="card card-flush table-wrap">
+  <table class="table">
+    <thead><tr><th>Variety</th><th>Lot</th><th>Due</th><th>Status</th><th class="num">Packets</th><th></th></tr></thead>
+    <tbody>{% for loan in loans %}
+      <tr><td><div class="cell-title"><span class="crop-emoji">{{ loan.lot.variety.crop.emoji }}</span>{{ loan.lot.variety.name }}</div></td><td><a class="mono" href="{{ loan.lot.get_absolute_url }}">{{ loan.lot.code }}</a></td><td>{{ loan.due_on|date:"M j, Y" }}</td>
+        <td><span class="status status-{{ loan.status }}">{{ loan.get_status_display }}</span>{% for r in loan.returns.all %} <a href="{{ r.get_absolute_url }}" class="mono small">{{ r.code }}</a>{% endfor %}</td><td class="num">{{ loan.packets }}</td>
+        <td class="nowrap">{% if loan.status == 'out' %}<a class="btn btn-small" href="{% url 'circulation:return_new' %}?loan={{ loan.pk }}">Return</a>
+          <form method="post" action="{% url 'circulation:loan_close' loan.pk %}" style="display:inline" data-confirm="Close this loan without a return?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-small btn-ghost" type="submit">Close</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

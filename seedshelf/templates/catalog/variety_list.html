@@ -1,0 +1,31 @@
+{% extends "staff/base.html" %}{% load seedshelf %}
+{% block title %}Varieties{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Varieties</h1><p class="lede">Everything the library holds, with packets on the shelf right now.</p></div>
+  <div class="btn-row"><a class="btn" href="{% url 'integrations:marcxml' %}">{% icon 'download' %}MARCXML</a><a class="btn btn-primary" href="{% url 'catalog:variety_create' %}">{% icon 'plus' %}New variety</a></div>
+</div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search varieties" aria-label="Search varieties">
+  <select name="crop" aria-label="Crop" data-autosubmit><option value="">All crops</option>{% for crop in crops %}<option value="{{ crop.code }}" {% if crop.code == crop_code %}selected{% endif %}>{{ crop.emoji }} {{ crop.name }}</option>{% endfor %}</select>
+  <select name="stock" aria-label="Stock" data-autosubmit><option value="">Any stock</option><option value="in" {% if stock == 'in' %}selected{% endif %}>In stock</option><option value="out" {% if stock == 'out' %}selected{% endif %}>Out of stock</option></select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="card card-flush table-wrap">
+  <table class="table">
+    <thead><tr><th>Variety</th><th>Crop</th><th>Seed saving</th><th class="num">Lots</th><th class="num">Packets on shelf</th></tr></thead>
+    <tbody>
+      {% for variety in varieties %}
+      <tr>
+        <td><div class="cell-title"><span class="crop-emoji">{{ variety.crop.emoji }}</span><div><a href="{{ variety.get_absolute_url }}">{{ variety.name }}</a><small>{% if variety.is_local %}Locally adapted · {% endif %}{% if variety.is_heirloom %}Heirloom{% endif %}{% if variety.is_hybrid %}Hybrid{% endif %}</small></div></div></td>
+        <td>{{ variety.crop.name }}</td>
+        <td>{% difficulty_badge variety.crop %}</td>
+        <td class="num">{{ variety.lot_count }}</td>
+        <td class="num">{% if variety.packets_available %}{{ variety.packets_available }}{% else %}<span class="chip chip-danger">Out</span>{% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5"><p class="empty">No varieties yet. <a href="{% url 'catalog:variety_create' %}">Add the first one</a>.</p></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

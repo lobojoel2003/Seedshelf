@@ -1,0 +1,11 @@
+{% load seedshelf %}<figure class="label-preview{% if lot.may_be_crossed %} is-crossed{% endif %}" aria-label="Label preview for {{ lot.code }}">
+  <div class="label-qr">{% qr_svg qr_url 2 "QR code linking to this lot's public page" %}</div>
+  <div class="label-text">
+    <span class="label-library">{{ library.name }}</span>
+    <strong class="label-variety">{{ lot.variety.name }}</strong>
+    <span class="label-crop">{{ lot.variety.crop.short_name }} · <i>{{ lot.variety.crop.botanical_name }}</i></span>
+    <span>Harvest {{ lot.harvest_year }} · {% if lot.source == "return" and lot.grown_in %}grown in {{ lot.grown_in }}{% else %}{{ lot.source_display }}{% endif %}</span>
+    <span>{% if lot.germination_rate is None %}Germination: not yet tested{% else %}Germination {{ lot.germination_rate }}%{% if lot.germination_tested_on %} ({{ lot.germination_tested_on|date:"M Y" }}){% endif %}{% endif %}</span>
+    <span class="label-code"><b>{{ lot.code }}</b>{% if lot.may_be_crossed %} <em class="label-flag">MAY BE CROSSED</em>{% endif %}</span>
+  </div>
+</figure>
