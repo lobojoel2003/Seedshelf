@@ -1,0 +1,52 @@
+# Seedshelf with PostgreSQL.
+#   cp .env.example .env    # then set SEEDSHELF_SECRET_KEY (and optionally an admin account)
+#   docker compose up -d
+#   open http://localhost:8000
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: seedshelf
+      POSTGRES_USER: seedshelf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-seedshelf}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seedshelf -d seedshelf"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: ghcr.io/lobojoel2003/seedshelf:${SEEDSHELF_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${SEEDSHELF_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: postgres://seedshelf:${POSTGRES_PASSWORD:-seedshelf}@db:5432/seedshelf
+      SEEDSHELF_SECRET_KEY: ${SEEDSHELF_SECRET_KEY:?Set SEEDSHELF_SECRET_KEY in .env}
+      SEEDSHELF_ALLOWED_HOSTS: ${SEEDSHELF_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SEEDSHELF_CSRF_TRUSTED_ORIGINS: ${SEEDSHELF_CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
+      SEEDSHELF_TIME_ZONE: ${SEEDSHELF_TIME_ZONE:-UTC}
+      SEEDSHELF_PUBLIC_URL: ${SEEDSHELF_PUBLIC_URL:-}
+      # Plain-HTTP trial on localhost; set to 1 once Seedshelf is served over HTTPS.
+      SEEDSHELF_SECURE_COOKIES: ${SEEDSHELF_SECURE_COOKIES:-0}
+      SEEDSHELF_BEHIND_PROXY: ${SEEDSHELF_BEHIND_PROXY:-0}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+      SEEDSHELF_LOAD_DEMO: ${SEEDSHELF_LOAD_DEMO:-0}
+      KOHA_API_URL: ${KOHA_API_URL:-}
+      KOHA_CLIENT_ID: ${KOHA_CLIENT_ID:-}
+      KOHA_CLIENT_SECRET: ${KOHA_CLIENT_SECRET:-}
+    volumes:
+      - app-data:/app/data
+
+volumes:
+  db-data:
+  app-data:

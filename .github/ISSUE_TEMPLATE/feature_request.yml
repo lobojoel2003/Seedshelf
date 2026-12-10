@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea that would help your seed library
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Tell us how your seed library works today and where it gets stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Seedshelf to do?

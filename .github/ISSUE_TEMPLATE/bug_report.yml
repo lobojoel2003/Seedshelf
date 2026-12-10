@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in Seedshelf isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: Shown at the bottom of the staff sidebar or at /healthz, e.g. v1.0.0 · build 42
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Kiosk, Staff screens, Labels / printing, Public pages, Koha integration, Installation / Docker]
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and device for kiosk problems; printer model for label problems.
