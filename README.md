@@ -12,6 +12,12 @@
   <a href="https://github.com/lobojoel2003/Seedshelf/pkgs/container/seedshelf"><img src="https://img.shields.io/badge/docker-ghcr.io%2Flobojoel2003%2Fseedshelf-e3b26b" alt="Docker image"></a>
 </p>
 
+<p align="center">
+  <a href="https://codespaces.new/lobojoel2003/Seedshelf?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Try the Seedshelf demo in GitHub Codespaces" height="32"></a>
+  <br>
+  <sub><b><a href="#try-the-demo">Try the demo</a></b>: a running Seedshelf with a sample seed library, in your browser. Sign in as <code>demo</code> / <code>seedshelf-demo</code>.</sub>
+</p>
+
 # Seedshelf
 
 **Catalog, lending and germination tests for seed libraries.**
@@ -29,6 +35,26 @@ Seedshelf replaces the clipboard with one small web app:
 - 🔁 **Returning seed is a short guided form** that asks crop-specific questions (Was it hand-pollinated? How far from other squash?) and grades the return.
 - 🌱 **A germination helper** walks volunteers through a 10-seed paper-towel test and updates the labels.
 - 📊 **At season's end, a report** shows the most borrowed varieties, the return rate, and growers' notes on what thrived locally.
+
+## Try the demo
+
+[![Open the Seedshelf demo in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/lobojoel2003/Seedshelf?quickstart=1)
+
+The button starts your own copy of Seedshelf in GitHub Codespaces, loaded with
+*Riverbend Seed Library*: a fictional seed library with two seasons of loans,
+returns, growers' notes and germination tests. The first start takes a minute or
+two, then Seedshelf opens in a new browser tab.
+
+- **Sign in** as `demo`, password `seedshelf-demo`.
+- **Look around**: the dashboard's drop box and germination checks, a graded
+  return under *Returns*, *Labels › Make labels* for a printable PDF, and the
+  *Season report*.
+- **Open the kiosk** from the sidebar to borrow seeds and walk through a return.
+- **See what a packet's QR code opens**: the *QR page* button on any seed lot.
+
+The demo runs in your own GitHub account, within its free monthly Codespaces
+allowance, and stays private to you. To run it on your own computer instead, use the
+[one-container Docker command](#one-container-sqlite) with `SEEDSHELF_LOAD_DEMO=1`.
 
 ---
 

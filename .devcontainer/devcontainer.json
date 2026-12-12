@@ -1,0 +1,28 @@
+{
+  "name": "Seedshelf demo",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "containerEnv": {
+    "SEEDSHELF_DEBUG": "1",
+    "SEEDSHELF_ALLOWED_HOSTS": "localhost,127.0.0.1,.app.github.dev",
+    "SEEDSHELF_CSRF_TRUSTED_ORIGINS": "https://*.app.github.dev"
+  },
+  "postCreateCommand": "pip install --disable-pip-version-check -r requirements-dev.txt && python manage.py migrate --noinput && python manage.py seedshelf_demo --reset --create-login",
+  "postAttachCommand": {
+    "server": "python manage.py runserver 0.0.0.0:8000"
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Seedshelf",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    },
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"]
+    }
+  }
+}

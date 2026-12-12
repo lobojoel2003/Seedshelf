@@ -83,6 +83,21 @@ def test_demo_command():
 
 
 @pytest.mark.django_db
+def test_demo_login_only_in_debug(settings, client):
+    from django.contrib.auth import get_user_model
+
+    with pytest.raises(CommandError, match="SEEDSHELF_DEBUG"):
+        call_command("seedshelf_demo", "--create-login", verbosity=0)
+    assert not Variety.objects.exists()
+    settings.DEBUG = True
+    call_command("seedshelf_demo", "--create-login", verbosity=0)
+    call_command("seedshelf_demo", "--reset", "--create-login", verbosity=0)  # safe to run again
+    user = get_user_model().objects.get(username="demo")
+    assert user.is_superuser and user.is_staff
+    assert client.login(username="demo", password="seedshelf-demo")
+
+
+@pytest.mark.django_db
 def test_admin_pages(admin_client):
     call_command("seedshelf_demo", verbosity=0)
     for url in [

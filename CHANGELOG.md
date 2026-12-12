@@ -7,6 +7,12 @@ number (the commit count on `main`), shown in the staff sidebar and at `/healthz
 
 ## [Unreleased]
 
+### Added
+
+- One-click demo in GitHub Codespaces (`.devcontainer/`), linked from the README.
+- `seedshelf_demo --create-login` creates a `demo` admin account; it only runs in
+  debug mode, so the published password never reaches a real library.
+
 ## [1.0.0] - 2026-12-10
 
 The first release: everything a branch library's seed drawer needs, from the

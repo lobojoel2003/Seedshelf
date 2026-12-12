@@ -16,6 +16,10 @@ make dev           # http://localhost:8000
 
 Create a login with `.venv/bin/python manage.py createsuperuser`.
 
+Or skip the setup: [open the repository in GitHub Codespaces](https://codespaces.new/lobojoel2003/Seedshelf),
+which installs everything, loads the demo library and starts the server (sign in
+as `demo` / `seedshelf-demo`).
+
 ## Before you open a pull request
 
 ```bash

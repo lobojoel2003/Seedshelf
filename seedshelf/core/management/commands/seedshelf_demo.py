@@ -1,7 +1,8 @@
 """Fill an empty Seedshelf with a realistic, fictional seed library.
 
-    python manage.py seedshelf_demo            # refuses if there is already data
-    python manage.py seedshelf_demo --reset    # wipes catalog and lending data first
+    python manage.py seedshelf_demo                  # refuses if there is already data
+    python manage.py seedshelf_demo --reset          # wipes catalog and lending data first
+    python manage.py seedshelf_demo --create-login   # also a "demo" admin account (debug mode only)
 
 Everything is generated from a fixed random seed, relative to today's date, so
 the dashboard always has returns waiting, tests due and a season to report on.
@@ -13,6 +14,8 @@ import datetime as dt
 import random
 from decimal import Decimal
 
+from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -22,6 +25,9 @@ from seedshelf.circulation.grading import grade_return
 from seedshelf.circulation.models import Borrower, Channel, Checkout, Loan, SeedReturn
 from seedshelf.core.models import LibraryProfile
 from seedshelf.germination.models import GerminationCount, GerminationTest
+
+DEMO_USERNAME = "demo"
+DEMO_PASSWORD = "seedshelf-demo"  # noqa: S105 (published demo password; debug mode only)
 
 VARIETIES = [
     # crop code, name, days, heirloom, local, description
@@ -232,8 +238,19 @@ class Command(BaseCommand):
             "--reset", action="store_true", help="Delete existing catalog and lending data first."
         )
         parser.add_argument("--seed", type=int, default=2026, help="Random seed (default 2026).")
+        parser.add_argument(
+            "--create-login",
+            action="store_true",
+            help=f"Also create an admin account '{DEMO_USERNAME}' with password '{DEMO_PASSWORD}'. "
+            "Only allowed with SEEDSHELF_DEBUG=1.",
+        )
 
     def handle(self, *args, **options):
+        if options["create_login"] and not settings.DEBUG:
+            raise CommandError(
+                "--create-login only works with SEEDSHELF_DEBUG=1, so a published password "
+                "never reaches a real seed library."
+            )
         if Variety.objects.exists() and not options["reset"]:
             raise CommandError(
                 "This database already has varieties. Use --reset to replace them with demo data."
@@ -255,6 +272,18 @@ class Command(BaseCommand):
                 f"{Loan.objects.count()} loans, {SeedReturn.objects.count()} returns."
             )
         )
+        if options["create_login"]:
+            self.create_login()
+
+    def create_login(self) -> None:
+        user, _ = get_user_model().objects.get_or_create(
+            username=DEMO_USERNAME, defaults={"first_name": "Demo", "email": "demo@example.org"}
+        )
+        user.is_staff = True
+        user.is_superuser = True
+        user.set_password(DEMO_PASSWORD)
+        user.save()
+        self.stdout.write(self.style.SUCCESS(f"Sign in as {DEMO_USERNAME} / {DEMO_PASSWORD}."))
 
     # ------------------------------------------------------------------
 
