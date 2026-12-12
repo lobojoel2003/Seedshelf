@@ -10,8 +10,12 @@ number (the commit count on `main`), shown in the staff sidebar and at `/healthz
 ### Added
 
 - One-click demo in GitHub Codespaces (`.devcontainer/`), linked from the README.
-- `seedshelf_demo --create-login` creates a `demo` admin account; it only runs in
-  debug mode, so the published password never reaches a real library.
+- `seedshelf_demo --create-login` creates a `demo` login. It only runs in debug
+  mode (as an admin account) or in public demo mode (as a volunteer account
+  without admin rights), so the published password never reaches a real library.
+- "Deploy to Render" button and `render.yaml` for a self-resetting public demo on
+  Render's free plan.
+- `SEEDSHELF_PUBLIC_DEMO` setting: a banner with the demo login on every page.
 
 ## [1.0.0] - 2026-12-10
 

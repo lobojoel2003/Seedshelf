@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.http import HttpRequest
 from django.utils.functional import SimpleLazyObject
 
@@ -26,6 +27,7 @@ def seedshelf(request: HttpRequest) -> dict:
     context = {
         "library": SimpleLazyObject(LibraryProfile.get),
         "build": build_info(),
+        "public_demo": settings.SEEDSHELF_PUBLIC_DEMO,
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:

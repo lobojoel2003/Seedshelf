@@ -5,6 +5,7 @@
 #   DJANGO_SUPERUSER_PASSWORD/
 #   DJANGO_SUPERUSER_EMAIL
 #   SEEDSHELF_LOAD_DEMO=1        fill an empty database with demo data
+#                                (with SEEDSHELF_PUBLIC_DEMO=1, also the demo login)
 set -eu
 
 if [ "${SEEDSHELF_MIGRATE:-1}" = "1" ]; then
@@ -17,7 +18,12 @@ if [ -n "${DJANGO_SUPERUSER_USERNAME:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:
 fi
 
 if [ "${SEEDSHELF_LOAD_DEMO:-0}" = "1" ]; then
-  python manage.py seedshelf_demo || echo "Seedshelf: demo data not loaded (the database already has data)."
+  if [ "${SEEDSHELF_PUBLIC_DEMO:-0}" = "1" ]; then
+    python manage.py seedshelf_demo --create-login \
+      || echo "Seedshelf: demo data not loaded (the database already has data)."
+  else
+    python manage.py seedshelf_demo || echo "Seedshelf: demo data not loaded (the database already has data)."
+  fi
 fi
 
 if [ "${1:-gunicorn}" = "gunicorn" ]; then

@@ -14,6 +14,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% include "includes/icons.html" %}
+  {% include "includes/demo_banner.html" %}
   {% block body %}{% endblock %}
   <script src="{% static 'seedshelf/js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}

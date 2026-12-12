@@ -2,7 +2,11 @@
 
     python manage.py seedshelf_demo                  # refuses if there is already data
     python manage.py seedshelf_demo --reset          # wipes catalog and lending data first
-    python manage.py seedshelf_demo --create-login   # also a "demo" admin account (debug mode only)
+    python manage.py seedshelf_demo --create-login   # also a "demo" login (see below)
+
+``--create-login`` adds the account ``demo`` / ``seedshelf-demo``. It only runs
+in debug mode, where the account is an admin, or with SEEDSHELF_PUBLIC_DEMO=1,
+where it is an ordinary volunteer who cannot reach the admin or change accounts.
 
 Everything is generated from a fixed random seed, relative to today's date, so
 the dashboard always has returns waiting, tests due and a season to report on.
@@ -241,15 +245,15 @@ class Command(BaseCommand):
         parser.add_argument(
             "--create-login",
             action="store_true",
-            help=f"Also create an admin account '{DEMO_USERNAME}' with password '{DEMO_PASSWORD}'. "
-            "Only allowed with SEEDSHELF_DEBUG=1.",
+            help=f"Also create the login '{DEMO_USERNAME}' / '{DEMO_PASSWORD}'. Only allowed with "
+            "SEEDSHELF_DEBUG=1 (admin account) or SEEDSHELF_PUBLIC_DEMO=1 (volunteer account).",
         )
 
     def handle(self, *args, **options):
-        if options["create_login"] and not settings.DEBUG:
+        if options["create_login"] and not (settings.DEBUG or settings.SEEDSHELF_PUBLIC_DEMO):
             raise CommandError(
-                "--create-login only works with SEEDSHELF_DEBUG=1, so a published password "
-                "never reaches a real seed library."
+                "--create-login only works with SEEDSHELF_DEBUG=1 or SEEDSHELF_PUBLIC_DEMO=1, so a "
+                "published password never reaches a real seed library."
             )
         if Variety.objects.exists() and not options["reset"]:
             raise CommandError(
@@ -279,8 +283,11 @@ class Command(BaseCommand):
         user, _ = get_user_model().objects.get_or_create(
             username=DEMO_USERNAME, defaults={"first_name": "Demo", "email": "demo@example.org"}
         )
-        user.is_staff = True
-        user.is_superuser = True
+        # On a public demo the account can use every staff screen but not the Django
+        # admin, so visitors can't change its password and lock everyone else out.
+        admin = settings.DEBUG and not settings.SEEDSHELF_PUBLIC_DEMO
+        user.is_staff = admin
+        user.is_superuser = admin
         user.set_password(DEMO_PASSWORD)
         user.save()
         self.stdout.write(self.style.SUCCESS(f"Sign in as {DEMO_USERNAME} / {DEMO_PASSWORD}."))

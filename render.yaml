@@ -1,0 +1,41 @@
+# Render Blueprint for a public Seedshelf demo.
+#
+# The "Deploy to Render" button in the README uses this file. It builds the
+# Dockerfile on Render's free plan and runs in public demo mode:
+#   * SQLite on the instance's temporary disk, so every restart (free instances
+#     restart after going idle) begins again with fresh demo data;
+#   * a banner with the demo login (demo / seedshelf-demo), a volunteer account
+#     without admin rights;
+#   * the kiosk open to visitors without enrolling a device.
+#
+# This is a demo setup only. For a real seed library use PostgreSQL and real
+# accounts (see the README's Quick start).
+services:
+  - type: web
+    name: seedshelf-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: SEEDSHELF_SECRET_KEY
+        generateValue: true
+      - key: SEEDSHELF_PUBLIC_DEMO
+        value: "1"
+      - key: SEEDSHELF_LOAD_DEMO
+        value: "1"
+      - key: SEEDSHELF_KIOSK_REQUIRE_ENROLLMENT
+        value: "0"
+      - key: SEEDSHELF_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: SEEDSHELF_CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: SEEDSHELF_BEHIND_PROXY
+        value: "1"
+      - key: SEEDSHELF_SSL_REDIRECT
+        value: "1"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: WEB_CONCURRENCY
+        value: "2"

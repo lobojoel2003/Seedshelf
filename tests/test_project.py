@@ -98,6 +98,30 @@ def test_demo_login_only_in_debug(settings, client):
 
 
 @pytest.mark.django_db
+def test_public_demo_mode(settings, client):
+    from django.contrib.auth import get_user_model
+
+    settings.SEEDSHELF_PUBLIC_DEMO = True
+    settings.SEEDSHELF_KIOSK_REQUIRE_ENROLLMENT = False
+    call_command("seedshelf_demo", "--create-login", verbosity=0)
+    user = get_user_model().objects.get(username="demo")
+    # A volunteer, not an admin: visitors can't reach the admin or change accounts.
+    assert not user.is_staff and not user.is_superuser
+    login_page = client.get("/accounts/login/").content.decode()
+    assert "Public demo" in login_page and "seedshelf-demo" in login_page
+    assert "Public demo" in client.get("/").content.decode()
+    assert "Public demo: resets on restart" in client.get("/kiosk/").content.decode()
+    assert client.login(username="demo", password="seedshelf-demo")
+    assert client.get("/staff/").status_code == 200
+    assert client.get("/admin/").status_code == 302
+
+
+@pytest.mark.django_db
+def test_no_demo_banner_by_default(client):
+    assert "Public demo" not in client.get("/").content.decode()
+
+
+@pytest.mark.django_db
 def test_admin_pages(admin_client):
     call_command("seedshelf_demo", verbosity=0)
     for url in [

@@ -204,6 +204,10 @@ SEEDSHELF_PUBLIC_URL = os.environ.get("SEEDSHELF_PUBLIC_URL", "").rstrip("/")
 # Kiosk pages only work on devices a signed-in volunteer has enrolled.
 SEEDSHELF_KIOSK_REQUIRE_ENROLLMENT = env_bool("SEEDSHELF_KIOSK_REQUIRE_ENROLLMENT", True)
 
+# Public demo mode: shows a banner with the demo login on every page and lets
+# `seedshelf_demo --create-login` add a (non-admin) demo account in production.
+SEEDSHELF_PUBLIC_DEMO = env_bool("SEEDSHELF_PUBLIC_DEMO", False)
+
 # Optional TrueType font for labels (needed for scripts outside Latin-1).
 SEEDSHELF_LABEL_FONT = os.environ.get("SEEDSHELF_LABEL_FONT", "")
 SEEDSHELF_LABEL_FONT_BOLD = os.environ.get("SEEDSHELF_LABEL_FONT_BOLD", "")

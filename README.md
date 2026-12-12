@@ -14,6 +14,8 @@
 
 <p align="center">
   <a href="https://codespaces.new/lobojoel2003/Seedshelf?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Try the Seedshelf demo in GitHub Codespaces" height="32"></a>
+  &nbsp;
+  <a href="https://render.com/deploy?repo=https://github.com/lobojoel2003/Seedshelf"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy a live Seedshelf demo to Render" height="32"></a>
   <br>
   <sub><b><a href="#try-the-demo">Try the demo</a></b>: a running Seedshelf with a sample seed library, in your browser. Sign in as <code>demo</code> / <code>seedshelf-demo</code>.</sub>
 </p>
@@ -55,6 +57,25 @@ two, then Seedshelf opens in a new browser tab.
 The demo runs in your own GitHub account, within its free monthly Codespaces
 allowance, and stays private to you. To run it on your own computer instead, use the
 [one-container Docker command](#one-container-sqlite) with `SEEDSHELF_LOAD_DEMO=1`.
+
+### A live demo anyone can visit
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/lobojoel2003/Seedshelf)
+
+The button deploys a public demo site to your [Render](https://render.com) account
+on the free plan, using [`render.yaml`](render.yaml). Share its
+`https://….onrender.com` address with your library, volunteers or funders.
+
+- Visitors see a banner with the login, `demo` / `seedshelf-demo`. On a public
+  demo it is an ordinary volunteer account: every staff screen works, but not the
+  Django admin, so nobody can change the password or lock others out.
+- The kiosk opens without enrolling a device, so visitors can borrow and return seeds.
+- **It resets itself.** The demo keeps its data on the instance's temporary disk and
+  loads a fresh sample library every time it starts. Render's free instances go to
+  sleep after a while without visitors and restart on the next visit, which takes
+  about a minute.
+- It is for showing Seedshelf, not for real records. For a real seed library, use
+  PostgreSQL and your own accounts, as in [Quick start](#quick-start).
 
 ---
 
@@ -278,13 +299,15 @@ germination threshold are edited by staff under **Admin & settings › Library p
 | `SEEDSHELF_HSTS_SECONDS` | `0` | HTTP Strict Transport Security max-age. |
 | `SEEDSHELF_SECURE_COOKIES` | on unless debug | Send cookies over HTTPS only. |
 | `SEEDSHELF_KIOSK_REQUIRE_ENROLLMENT` | `1` | Only enrolled devices can open the kiosk. |
+| `SEEDSHELF_PUBLIC_DEMO` | `0` | Public demo mode: a banner with the demo login, and `seedshelf_demo --create-login` adds a non-admin `demo` account. Never on a real library's site. |
 | `SEEDSHELF_LABEL_FONT`, `SEEDSHELF_LABEL_FONT_BOLD` | DejaVu Sans if installed | TrueType fonts for labels in non-Latin scripts. |
 | `KOHA_*` | off | See [Koha integration](#koha-integration). |
 | `WEB_CONCURRENCY` | `3` | Gunicorn workers in the Docker image. |
 
 The Docker image also understands `SEEDSHELF_MIGRATE` (default `1`),
-`SEEDSHELF_LOAD_DEMO`, `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD`
-and `DJANGO_SUPERUSER_EMAIL`. Health checks use `GET /healthz`, which reports the
+`SEEDSHELF_LOAD_DEMO` (with `SEEDSHELF_PUBLIC_DEMO=1` it also creates the demo
+login), `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD` and
+`DJANGO_SUPERUSER_EMAIL`. Health checks use `GET /healthz`, which reports the
 version, build number and commit.
 
 ## Setting up a kiosk
