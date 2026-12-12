@@ -7,6 +7,11 @@ number (the commit count on `main`), shown in the staff sidebar and at `/healthz
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
+Two ways to try Seedshelf without installing anything: your own private demo in
+GitHub Codespaces, or a public demo site on Render that resets itself.
+
 ### Added
 
 - One-click demo in GitHub Codespaces (`.devcontainer/`), linked from the README.
@@ -16,6 +21,12 @@ number (the commit count on `main`), shown in the staff sidebar and at `/healthz
 - "Deploy to Render" button and `render.yaml` for a self-resetting public demo on
   Render's free plan.
 - `SEEDSHELF_PUBLIC_DEMO` setting: a banner with the demo login on every page.
+
+### Changed
+
+- The Docker image's `SEEDSHELF_LOAD_DEMO=1` also creates the demo login when
+  `SEEDSHELF_PUBLIC_DEMO=1` is set.
+- More space under the sign-in button on the login page.
 
 ## [1.0.0] - 2026-12-10
 
@@ -58,5 +69,6 @@ packet label to the end-of-season report.
   PostgreSQL, CI on Python 3.12/3.13 with PostgreSQL and SQLite, CodeQL, and an
   automated release pipeline.
 
-[Unreleased]: https://github.com/lobojoel2003/Seedshelf/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lobojoel2003/Seedshelf/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lobojoel2003/Seedshelf/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lobojoel2003/Seedshelf/releases/tag/v1.0.0
